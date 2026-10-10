@@ -1,30 +1,34 @@
 package com.samuelsumbane.deboutin.ui.composables
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+/*
 @Composable
 fun HomeMoneyCard(
     amount: Double,
-//    title: String,
     subTitle: String,
     modifier: Modifier = Modifier
 ) {
   Column(
       modifier = modifier
-
+          .padding(20.dp, 0.dp),
+      horizontalAlignment = Alignment.CenterHorizontally
   )  {
-/*      Text(
-          text = title,
-          fontSize = 25.sp
-      )*/
-
       Text(
           text = amount.toString(),
           fontWeight = FontWeight.Bold,
@@ -33,7 +37,31 @@ fun HomeMoneyCard(
 
       Text(
           text = subTitle,
-          fontSize = 15.sp
+          fontSize = 15.sp,
+          modifier = Modifier.background(Color.Blue)
       )
   }
+}*/
+
+@Composable
+fun CircularContainer(amount: Double, subTitle: String) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .size(130.dp)
+                .border(2.dp, MaterialTheme.colorScheme.onBackground, RoundedCornerShape(50)),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = amount.toString(),
+                fontWeight = FontWeight.Bold,
+                fontSize = 35.sp
+            )
+        }
+
+        Text(text = subTitle, fontSize = 14.sp)
+    }
 }

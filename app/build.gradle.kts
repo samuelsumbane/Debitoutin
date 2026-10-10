@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.samuelsumbane.deboutin"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId = "com.samuelsumbane.deboutin"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -70,7 +70,6 @@ dependencies {
     implementation("io.insert-koin:koin-compose:4.0.4")
     //
     implementation("io.insert-koin:koin-compose-viewmodel:4.0.4")
-    implementation("com.google.android.gms:play-services-ads:24.7.0")
     implementation("com.airbnb.android:lottie-compose:6.6.7")
 
 }

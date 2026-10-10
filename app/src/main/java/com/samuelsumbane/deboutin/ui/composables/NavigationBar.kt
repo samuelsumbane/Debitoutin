@@ -3,6 +3,7 @@ package com.samuelsumbane.deboutin.ui.composables
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +24,9 @@ fun NavigationBar(activePage: String) {
     Row(
         modifier = Modifier
             .padding(5.dp)
-            .background(Color.Red),
+            .fillMaxWidth()
+//            .background(Color.Red)
+        ,
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         NavButton(

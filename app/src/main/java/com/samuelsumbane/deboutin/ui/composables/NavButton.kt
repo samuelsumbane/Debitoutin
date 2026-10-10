@@ -1,16 +1,25 @@
 package com.samuelsumbane.deboutin.ui.composables
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun NavButton(
@@ -19,17 +28,28 @@ fun NavButton(
     activePage: String,
     onClick: () -> Unit
 ) {
-    Button(
-        onClick = onClick,
-        contentPadding = PaddingValues(0.dp),
+    val textColor = MaterialTheme.colorScheme.onBackground
+    val activeColor = Color(0xFF2196F3)
+
+    Column(
         modifier = Modifier
-            .background(Color.Blue)
+            .padding(5.dp)
+            .background(Color.Transparent, RoundedCornerShape(8.dp))
+            .padding(8.dp, 0.dp)
+            .clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier
-        ) {
-            Icon(painter = icon, contentDescription = null, tint = if (activePage == text) Color.Blue else Color.Black)
-            Text(text = text, color = if (activePage == text) Color.Blue else Color.Black)
-        }
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = if (activePage == text) activeColor else textColor,
+            modifier = Modifier.size(45.dp))
+
+        Text(
+            text = text,
+            color = if (activePage == text) activeColor else textColor,
+            fontSize = 13.sp
+        )
     }
 }
