@@ -1,6 +1,8 @@
 package com.samuelsumbane.deboutin.ui.composables
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,22 +14,43 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.samuelsumbane.deboutin.domain.model.DebitType
 
 @Composable
-fun DebitItem(name: String, debitType: DebitType, amount: Double) {
+fun DebitItem(
+    name: String,
+    debitType: DebitType,
+    amount: Double,
+    onClick: () -> Unit
+) {
   Row(
       modifier = Modifier
           .padding(20.dp, 10.dp)
           .fillMaxWidth()
           .height(50.dp)
-          .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(13.dp))
+          .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f), RoundedCornerShape(13.dp))
+          .border(
+              0.5.dp,
+              color = if (debitType == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
+              shape = RoundedCornerShape(13.dp)
+          )
+          .clickable { onClick() }
           .padding(18.dp, 0.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween
   ) {
       Text(text = name)
-      Text(text = amount.toString())
+      Text(
+          text = amount.toString(),
+          fontWeight = FontWeight.Bold,
+          fontStyle = FontStyle.Italic,
+          fontSize = 17.sp
+      )
   }
 }

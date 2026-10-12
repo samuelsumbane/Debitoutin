@@ -6,11 +6,10 @@ import com.samuelsumbane.deboutin.domain.repository.DebitRepository
 
 class DebitRepositoryImpl : DebitRepository {
     val allDebits = mutableListOf(
-        Debit(1, DebitType.In, "", 23.0, 10.0, 13.0, 0L, 0L),
-        Debit(2, DebitType.Out, "", 23.0, 10.0, 13.0, 0L, 0L)
+        Debit(1, DebitType.In, "Alfredo", 23.0, 10.0, 13.0, 0L, 0L),
+        Debit(2, DebitType.Out, "Wayne", 52.0, 10.0, 43.0, 0L, 0L)
     )
 
-//    override fun getDebits(): List<Debit> = debits.toList()
     override fun getDebits(): List<Debit> {
         return allDebits.toList()
     }
@@ -23,7 +22,8 @@ class DebitRepositoryImpl : DebitRepository {
         allDebits.first { it.debitId == debitId }.copy(paidAmount = newAmount)
     }
 
-    override suspend fun deleteDebit(debit: Debit) {
+    override suspend fun deleteDebit(debitId: Int) {
+        val debit = allDebits.find { it.debitId == debitId } ?: return
         allDebits.remove(debit)
     }
 }

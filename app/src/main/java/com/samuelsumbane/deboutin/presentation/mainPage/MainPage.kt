@@ -6,14 +6,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.CircularContainer
 import com.samuelsumbane.deboutin.ui.composables.HomePageTitle
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
+import org.koin.compose.viewmodel.koinViewModel
 
 class HomePageScreen : Screen {
     @Composable
@@ -29,6 +32,11 @@ fun HomePage() {
             NavigationBar(activePage = "Home")
          }
     ) { innerPadding ->
+
+        val mainViewModel = koinViewModel<MainPageViewModel>()
+        val homeUiState by mainViewModel.homePageUiState.collectAsStateWithLifecycle()
+
+
         AppContainer (Modifier.padding(innerPadding)) {
             HomePageTitle(
                 modifier = Modifier
@@ -40,11 +48,10 @@ fun HomePage() {
                 modifier = Modifier
                     .padding()
                     .align(Alignment.Center)
-//                    .background(Color.Red)
             ) {
-                CircularContainer(10.0, "Amount to pay")
+                CircularContainer(homeUiState.totalToPay, "Amount to pay")
                 Spacer(Modifier.fillMaxHeight(0.1f))
-                CircularContainer(30.0, "Amount to be paid")
+                CircularContainer(homeUiState.totalToBePaid, "Amount to be paid")
             }
         }
     }

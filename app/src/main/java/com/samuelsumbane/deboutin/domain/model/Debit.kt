@@ -11,4 +11,4 @@ data class Debit(
     val modifiedAt: Long,
 )
 
-enum class DebitType { In, Out }
+enum class DebitType(val debitName: String) { In("in"), Out("out") }

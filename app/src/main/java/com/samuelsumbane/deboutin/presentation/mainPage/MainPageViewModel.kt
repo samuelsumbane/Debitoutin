@@ -22,13 +22,13 @@ class MainPageViewModel(private val repo: DebitRepository) : ViewModel() {
 
     fun getTotalToPay(debitsList: List<Debit>): Double {
         return debitsList
-            .filter { it.type == DebitType.Out && it.amount < it.paidAmount }
+            .filter { it.type == DebitType.Out && it.amount > it.paidAmount }
             .sumOf { it.remainingAmount }
     }
 
     fun getTotalToBePaid(debitsList: List<Debit>): Double {
         return debitsList
-            .filter { it.type == DebitType.In && it.amount < it.paidAmount }
+            .filter { it.type == DebitType.In && it.amount > it.paidAmount }
             .sumOf { it.remainingAmount }
     }
 }
