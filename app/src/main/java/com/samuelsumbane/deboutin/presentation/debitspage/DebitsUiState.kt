@@ -1,9 +1,17 @@
 package com.samuelsumbane.deboutin.presentation.debitspage
 
 import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.model.DebitType
 
 data class DebitsUiState(
     val allDebits: List<Debit> = emptyList(),
     val inDebits: List<Debit> = emptyList(),
     val outDebits: List<Debit> = emptyList(),
+    val remainingAmountError: String = "",
+    val debitType: DebitType = DebitType.In,
+    val personName: String = "",
+    val debitAmount: Double = 0.0,
+    val personNameError: String = "",
+    val amountError: String = "",
+    val showModal: Boolean = false
 )

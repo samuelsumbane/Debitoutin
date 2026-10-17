@@ -1,6 +1,7 @@
 package com.samuelsumbane.deboutin.ui.composables
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +39,8 @@ fun SearchInput(
         textStyle = TextStyle(color = Color.White, fontSize = 17.sp),
         modifier = modifier
             .fillMaxWidth(0.85f)
-            .background(color = colorScheme.secondary, RoundedCornerShape(20.dp))
+            .background(color = Color.Transparent, RoundedCornerShape(2.dp))
+            .border(1.dp, colorScheme.onBackground, RoundedCornerShape(2.dp))
             .height(40.dp),
         singleLine = true,
         decorationBox = @Composable { innerTextField ->

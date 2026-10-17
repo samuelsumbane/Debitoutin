@@ -1,23 +1,58 @@
 package com.samuelsumbane.deboutin.presentation.debitspage
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
+import androidx.compose.animation.core.EaseIn
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.domain.model.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.ui.composables.AppButton
+import com.samuelsumbane.deboutin.ui.composables.AppContainer
+import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
+import com.samuelsumbane.deboutin.ui.composables.DebitItem
+import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
+import com.samuelsumbane.deboutin.ui.composables.ErrorText
+import com.samuelsumbane.deboutin.ui.composables.Modal
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
+import com.samuelsumbane.deboutin.ui.composables.SearchInput
+import com.samuelsumbane.deboutin.ui.composables.TextInput
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 class DebitPageScreen : Screen {
@@ -29,30 +64,43 @@ class DebitPageScreen : Screen {
 
 @Composable
 fun DebitsPage() {
+
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf("In debits", "Out debits")
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val debitsViewModel = koinViewModel<DebitViewModel>()
+    val debitsUiState by debitsViewModel.debitsUiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.currentOrThrow
+
     Scaffold(
         bottomBar = {
             NavigationBar("Debits")
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    debitsViewModel.changeModalVisibility(true)
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(0.dp),
+
+            ) { Text("Add") }
         }
     ) { innerPadding ->
-        var selectedTabIndex by remember { mutableIntStateOf(0) }
-        val tabs = listOf("In debits", "Out debits")
-        val primaryColor = MaterialTheme.colorScheme.primary
-        val debitsViewModel = koinViewModel<DebitViewModel>()
-        val debitsUiState by debitsViewModel.debitsUiState.collectAsStateWithLifecycle()
-        val navigator = LocalNavigator.currentOrThrow
 
-        navigator.push(
+/*        navigator.push(
             SingleDebitScreen(
                 Debit(1, DebitType.In, "Alfredo", 23.0, 10.0, 13.0, 0L, 0L),
                 debitsViewModel
             )
-        )
-        Row(modifier = Modifier.padding(innerPadding)) {
+        )*/
+
+       /* Row(modifier = Modifier.padding(innerPadding)) {
             Text("fdsa")
-        }
-    }
-}
-/*
+        }*/
+
+/*    }
+}*/
         AppContainer(modifier = Modifier.padding(innerPadding)) {
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -103,30 +151,36 @@ fun DebitsPage() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when (selectedTabIndex) {
-                            0 -> TabContent(DebitType.In, debitsUiState.inDebits)
-                            1 -> TabContent(DebitType.Out, debitsUiState.outDebits)
+                            0 -> TabContent(DebitType.In, debitsUiState.inDebits, debitsViewModel, debitsUiState)
+                            1 -> TabContent(DebitType.Out, debitsUiState.outDebits, debitsViewModel, debitsUiState)
                         }
                     }
                 }
             }
         }
+
     }
 }
 
 @Composable
 fun TabContent(
     debitType: DebitType,
-    debitsList: List<Debit>
+    debitsList: List<Debit>,
+    debitViewModel: DebitViewModel,
+    debitsUiState: DebitsUiState
 ) {
     var textInputValue by remember { mutableStateOf("") }
     val navigator = LocalNavigator.currentOrThrow
 
     Row(
         modifier = Modifier
-            .padding(10.dp)
+            .padding(4.dp, 10.dp)
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
+
+        debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitType = debitType))
+
         SearchInput(
             value = textInputValue, onValueChange = { textInputValue = it },
             placeholder = "Search ${debitType.debitName} debits",
@@ -143,8 +197,51 @@ fun TabContent(
     ) {
         items(debitsList) { debit ->
             DebitItem(debit.personName, debit.type, debit.amount) {
-               navigator.push(SingleDebitScreen(debit))
+               navigator.push(SingleDebitScreen(debit, debitViewModel))
             }
         }
-    }*/
-//}
+    }
+
+    if (debitsUiState.showModal) {
+        Modal(
+            title = "Add ${debitType.debitName} debit",
+            onDismiss = { debitViewModel.changeModalVisibility(false) }
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+
+                TextInput(
+                    label = "Person name",
+                    value = debitsUiState.personName
+                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
+                ErrorText(debitsUiState.personNameError)
+
+                DoubleInputField(
+                    label = "Amount",
+                    value = debitsUiState.debitAmount
+                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
+                ErrorText(debitsUiState.amountError)
+
+                Row(
+                    modifier = Modifier
+                        .padding(top = 9.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppOutlinedButton(text = "Cancel") {
+                        debitViewModel.changeModalVisibility(false)
+                    }
+
+                    AppButton(text = "Add") {
+                        debitViewModel.onEvent(DebitUiEvents.OnAddDebit)
+                    }
+                }
+            }
+        }
+    }
+}

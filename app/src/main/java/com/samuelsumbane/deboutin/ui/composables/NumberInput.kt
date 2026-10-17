@@ -1,17 +1,67 @@
 package com.samuelsumbane.deboutin.ui.composables
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 
 @Composable
-fun NumberInput(
+fun DoubleInputField(
+    label: String,
+    value: Double?,
+    modifier: Modifier = Modifier,
+    onValueChange: (Double?) -> Unit
+) {
+    var fieldValue by remember {
+        mutableStateOf(TextFieldValue(value?.toString() ?: ""))
+    }
+
+    OutlinedTextField(
+        value = fieldValue,
+        onValueChange = { new ->
+            val raw = new.text
+            val cleaned = when {
+                fieldValue.text == "0.0" && raw.length > 3 -> raw.replace("0.0", "")
+                raw.matches(Regex("0[0-9]+.*")) -> raw.trimStart('0').ifEmpty { "0" }
+                else -> raw
+            }
+
+            fieldValue = new.copy(
+                text = cleaned,
+                selection = TextRange(cleaned.length)
+            )
+
+            onValueChange(cleaned.replace(",", ".").toDoubleOrNull())
+        },
+        label = { Text(label) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun TextInput(
+    label: String,
     value: String,
     modifier: Modifier = Modifier,
     onValueChange: (String) -> Unit
 ) {
-    TextField(
+    OutlinedTextField(
         value = value,
-        onValueChange = { num -> onValueChange(num) }
+        onValueChange = { newValue ->
+            onValueChange(newValue)
+        },
+        label = { Text(text = label) },
+        modifier = modifier
     )
 }
