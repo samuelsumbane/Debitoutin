@@ -13,5 +13,6 @@ data class DebitsUiState(
     val debitAmount: Double = 0.0,
     val personNameError: String = "",
     val amountError: String = "",
-    val showModal: Boolean = false
+    val showModal: Boolean = false,
+    val showModalInSingleDebit: Boolean = false,
 )

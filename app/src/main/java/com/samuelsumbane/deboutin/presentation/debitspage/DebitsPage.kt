@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.domain.model.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
@@ -52,6 +53,9 @@ import com.samuelsumbane.deboutin.ui.composables.Modal
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
 import com.samuelsumbane.deboutin.ui.composables.SearchInput
 import com.samuelsumbane.deboutin.ui.composables.TextInput
+import com.samuelsumbane.deboutin.ui.minCutShape
+import com.samuelsumbane.deboutin.ui.normalCutShape
+import com.samuelsumbane.deboutin.ui.normalOneCutShape
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -82,7 +86,8 @@ fun DebitsPage() {
                     debitsViewModel.changeModalVisibility(true)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(0.dp),
+                contentColor = Color.White,
+                shape = minCutShape,
 
             ) { Text("Add") }
         }
@@ -101,16 +106,43 @@ fun DebitsPage() {
 
 /*    }
 }*/
+        var textInputValue by remember { mutableStateOf("") }
+        val debitsList = if (selectedTabIndex == 0) debitsUiState.inDebits else debitsUiState.outDebits
+        val navigator = LocalNavigator.currentOrThrow
+
+        val foundDebitsList = remember(debitsList, textInputValue) {
+            if (textInputValue.isBlank()) debitsList
+            else {
+                debitsList.filter { it.personName == textInputValue || it.amount.toString() == textInputValue }
+            }
+        }
+
         AppContainer(modifier = Modifier.padding(innerPadding)) {
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
+                Row(
+                    modifier = Modifier
+                        .padding(4.dp, 10.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    SearchInput(
+                        value = textInputValue,
+                        onValueChange = { textInputValue = it },
+                        placeholder = "Search ${if (selectedTabIndex == 0) "in" else "out" }  debits",
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(45.dp)
+                    )
+                }
+
                 TabRow(
                     selectedTabIndex = selectedTabIndex,
                     modifier = Modifier
                         .padding(10.dp)
                         .fillMaxWidth()
-                        .height(100.dp)
+                        .background(Color.Red)
                 ) {
                     tabs.forEachIndexed { index, tab ->
                         Tab(
@@ -128,9 +160,8 @@ fun DebitsPage() {
                             modifier = Modifier
                                 .background(
                                     color = if (selectedTabIndex == index) MaterialTheme.colorScheme.secondary else Color.Transparent,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = normalOneCutShape
                                 ),
-                            selectedContentColor = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -151,8 +182,12 @@ fun DebitsPage() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when (selectedTabIndex) {
-                            0 -> TabContent(DebitType.In, debitsUiState.inDebits, debitsViewModel, debitsUiState)
-                            1 -> TabContent(DebitType.Out, debitsUiState.outDebits, debitsViewModel, debitsUiState)
+                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState) {
+                                textInputValue = it
+                            }
+                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState) {
+                                textInputValue = it
+                            }
                         }
                     }
                 }
@@ -165,39 +200,36 @@ fun DebitsPage() {
 @Composable
 fun TabContent(
     debitType: DebitType,
-    debitsList: List<Debit>,
+    foundDebitsList: List<Debit>,
     debitViewModel: DebitViewModel,
-    debitsUiState: DebitsUiState
+    debitsUiState: DebitsUiState,
+    onSearch: (String) -> Unit
 ) {
-    var textInputValue by remember { mutableStateOf("") }
     val navigator = LocalNavigator.currentOrThrow
 
-    Row(
-        modifier = Modifier
-            .padding(4.dp, 10.dp)
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center
-    ) {
-
-        debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitType = debitType))
-
-        SearchInput(
-            value = textInputValue, onValueChange = { textInputValue = it },
-            placeholder = "Search ${debitType.debitName} debits",
+    if (foundDebitsList.isEmpty()) {
+        Row(
             modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .height(45.dp)
-        )
-    }
-
-    LazyColumn(
-        modifier = Modifier
-            .padding(top = 30.dp)
-            .fillMaxHeight(1f)
-    ) {
-        items(debitsList) { debit ->
-            DebitItem(debit.personName, debit.type, debit.amount) {
-               navigator.push(SingleDebitScreen(debit, debitViewModel))
+                .fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "None debit found with given name or amount",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    } else {
+        LazyColumn(
+            modifier = Modifier
+                .padding(top = 30.dp)
+                .fillMaxHeight(1f)
+        ) {
+            items(foundDebitsList) { debit ->
+                DebitItem(debit.personName, debit.type, debit.amount) {
+                    navigator.push(SingleDebitScreen(debit, debitViewModel))
+                }
             }
         }
     }

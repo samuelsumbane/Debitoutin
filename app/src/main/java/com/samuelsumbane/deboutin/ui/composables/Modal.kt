@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.samuelsumbane.deboutin.ui.bigCutShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +27,7 @@ fun Modal(
     BasicAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondary),
+            .background(MaterialTheme.colorScheme.secondary, bigCutShape),
         properties = DialogProperties(
             dismissOnBackPress = true
         )
@@ -38,6 +39,7 @@ fun Modal(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                color = Color.White,
                 modifier = Modifier
                     .padding(15.dp)
             )

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.samuelsumbane.deboutin.ui.minCutShape
 
 @Composable
 fun AppButton(
@@ -25,7 +26,7 @@ fun AppButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = if (danger) Color.Red else MaterialTheme.colorScheme.primary,
         ),
-        shape = RoundedCornerShape(12.dp),
+        shape = minCutShape,
         modifier = modifier
             .padding(0.dp, 15.dp)
     ) {
@@ -40,7 +41,7 @@ fun AppOutlinedButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = minCutShape
     ) {
         Text(text = text)
     }

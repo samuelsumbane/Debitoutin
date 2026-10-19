@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.samuelsumbane.deboutin.ui.minCutShape
 
 @Composable
 fun NavButton(
@@ -34,7 +35,7 @@ fun NavButton(
     Column(
         modifier = Modifier
             .padding(5.dp)
-            .background(Color.Transparent, RoundedCornerShape(8.dp))
+            .background(Color.Transparent, minCutShape)
             .padding(8.dp, 0.dp)
             .clickable { onClick() },
         horizontalAlignment = Alignment.CenterHorizontally,

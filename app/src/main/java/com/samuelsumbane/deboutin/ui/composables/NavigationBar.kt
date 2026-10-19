@@ -31,7 +31,7 @@ fun NavigationBar(activePage: String) {
     ) {
         NavButton(
             text = "Home",
-            icon = painterResource(R.drawable.ic_launcher_foreground),
+            icon = painterResource(R.drawable.home),
             activePage = activePage
         ) {
             navigator.push(HomePageScreen())

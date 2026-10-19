@@ -37,9 +37,9 @@ fun HomePage() {
         val mainViewModel = koinViewModel<MainPageViewModel>()
         val homeUiState by mainViewModel.homePageUiState.collectAsStateWithLifecycle()
 
-        /*LaunchedEffect(Unit) {
-            mainViewModel.resetUiState()
-        }*/
+        LaunchedEffect(Unit) {
+            mainViewModel.getDebits()
+        }
 
         AppContainer (Modifier.padding(innerPadding)) {
             HomePageTitle(

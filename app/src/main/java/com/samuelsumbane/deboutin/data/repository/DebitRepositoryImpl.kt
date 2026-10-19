@@ -16,7 +16,6 @@ class DebitRepositoryImpl : DebitRepository {
     )
 
     override fun getDebits(): Flow<List<Debit>> {
-//        return flowOf(emitallDebits.toList())
         return flow { emit(allDebits.toList())}
     }
 
@@ -25,7 +24,7 @@ class DebitRepositoryImpl : DebitRepository {
     }
 
     override suspend fun changePaidAmount(debitId: Int, newAmount: Double) {
-        allDebits.first { it.debitId == debitId }.copy(paidAmount = newAmount)
+        allDebits.first { it.debitId == debitId }.copy(paidAmount = newAmount, modifiedAt = System.currentTimeMillis())
     }
 
     override suspend fun deleteDebit(debitId: Int) {

@@ -44,11 +44,15 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.domain.model.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.ui.bigCutShape
 import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
 import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
+import com.samuelsumbane.deboutin.ui.composables.Modal
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toDuration
 
 
 class SingleDebitScreen(
@@ -65,20 +69,12 @@ class SingleDebitScreen(
 @Composable
 fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
     val navigator = LocalNavigator.currentOrThrow
-    val sheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        skipHiddenState = false
-    )
-    val scaffoldState = rememberBottomSheetScaffoldState(
-        bottomSheetState = sheetState
-    )
     val singleDebitUiState by debitViewModel.debitsUiState.collectAsStateWithLifecycle()
     var toPayAmount by remember { mutableStateOf<Double?>(0.0) }
 
     val coroutine = rememberCoroutineScope()
 
-    BottomSheetScaffold(
-        scaffoldState = scaffoldState,
+    Scaffold (
         topBar = {
             TopAppBar(
                 title = { Text("") },
@@ -91,76 +87,20 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                 }
             )
         },
-        sheetPeekHeight = 0.dp,
-        sheetContent = {
-            Column(
-                modifier = Modifier
-                    .padding(25.dp, 18.dp)
-                    .background(MaterialTheme.colorScheme.secondary)
-                    .padding(5.dp)
-            ) {
-                FormText("Remaining amount: ${debit.remainingAmount}")
 
-                DoubleInputField(
-                    label = "Amount to pay",
-                    value = toPayAmount,
-                    onValueChange = { newValue ->
-                        toPayAmount = newValue
-                    },
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .fillMaxWidth()
-                )
 
-                if (singleDebitUiState.remainingAmountError.isNotBlank()) {
-                    Text(
-                        text = singleDebitUiState.remainingAmountError,
-                        color = Color.Red,
-                        modifier = Modifier
-                            .padding(0.dp, 10.dp)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppOutlinedButton(text = "Cancel") {
-                        coroutine.launch {
-                            toPayAmount = 0.0
-                            scaffoldState.bottomSheetState.hide()
-                        }
-                    }
-                    AppButton(text = "Pay") {
-                        toPayAmount?.let { amountToPay ->
-                            if (amountToPay > 0.0) {
-                                debitViewModel.onEvent(
-                                    DebitUiEvents.OnPayDebit(debit, amountToPay)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.fillMaxHeight(0.5f))
-        },
-        sheetContainerColor = MaterialTheme.colorScheme.background.copy(0.8f),
-        sheetContentColor = MaterialTheme.colorScheme.onBackground,
-        sheetShape = RoundedCornerShape(0.dp)
     )  { innerPadding ->
         AppContainer(modifier = Modifier.padding(innerPadding)) {
             Column(
                 modifier = Modifier
                     .padding(20.dp)
                     .fillMaxWidth()
-                    .background(Color.Black.copy(0.5f), RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(0.5f), shape = bigCutShape)
                     .align(Alignment.Center)
                     .border(
                         width = 0.5.dp,
                         color = if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
-                        shape = RoundedCornerShape(13.dp)
+                        shape = bigCutShape
                     )
             ) {
                 Text(
@@ -171,8 +111,14 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                         .padding(25.dp, 10.dp)
                 )
 
-                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Created At", "Modified At")
-                    .zip(listOf(debit.type, debit.amount, debit.paidAmount, debit.remainingAmount, debit.createdAt, debit.modifiedAt)
+                val passedTimeInDuration = (System.currentTimeMillis() - debit.createdAt).milliseconds
+                val passedTime = if (passedTimeInDuration.inWholeHours < 1) "${passedTimeInDuration.inWholeMinutes % 60}m" else "${passedTimeInDuration.inWholeHours}:${passedTimeInDuration.inWholeMinutes % 60}"
+
+                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Created rt", "Passed Time", "Modified at")
+                    .zip(
+                        listOf(
+                            debit.type, debit.amount, debit.paidAmount, debit.remainingAmount, debit.createdAt, passedTime, debit.modifiedAt
+                        )
                     )
                     .forEachIndexed { index, pair ->
                         Row(
@@ -194,12 +140,76 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                 ) {
                     AppButton(text = "Pay") {
                         coroutine.launch {
-                            scaffoldState.bottomSheetState.expand()
+                            debitViewModel.changeSingleDebitModalVisibility(true)
                         }
                     }
 
                     AppButton(text = "Delete", danger = true) {
                         debitViewModel.onEvent(DebitUiEvents.OnDeleteDebit(debit.debitId))
+                        navigator.pop()
+                    }
+                }
+            }
+
+
+            if (singleDebitUiState.showModalInSingleDebit) {
+                val title = if (debit.type == DebitType.In) "" else ""
+                Modal(
+                    title = title,
+                    onDismiss = {
+                        debitViewModel.changeSingleDebitModalVisibility(false)
+                    }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.secondary)
+                            .padding(5.dp)
+                    ) {
+                        FormText("Remaining amount: ${debit.remainingAmount}")
+
+                        DoubleInputField(
+                            label = "Amount to pay",
+                            value = toPayAmount,
+                            onValueChange = { newValue ->
+                                toPayAmount = newValue
+                            },
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .fillMaxWidth()
+                        )
+
+                        if (singleDebitUiState.remainingAmountError.isNotBlank()) {
+                            Text(
+                                text = singleDebitUiState.remainingAmountError,
+                                color = Color.Red,
+                                modifier = Modifier
+                                    .padding(0.dp, 10.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .padding(top = 20.dp)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AppOutlinedButton(text = "Cancel") {
+                                coroutine.launch {
+                                    toPayAmount = 0.0
+                                    debitViewModel.changeSingleDebitModalVisibility(false)
+                                }
+                            }
+                            AppButton(text = "Pay") {
+                                toPayAmount?.let { amountToPay ->
+                                    if (amountToPay > 0.0) {
+                                        debitViewModel.onEvent(
+                                            DebitUiEvents.OnPayDebit(debit, amountToPay)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

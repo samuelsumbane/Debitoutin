@@ -63,6 +63,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
     private fun deleteDebit(debitId: Int) {
         viewModelScope.launch {
             repo.deleteDebit(debitId)
+            getDebits()
         }
     }
 
@@ -88,6 +89,8 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 return@launch
             }
 
+            val currentMillis = System.currentTimeMillis()
+
             repo.addDebit(
                 Debit(
                     debitId = Random.nextInt(),
@@ -96,8 +99,8 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                     amount = debitsUiState.value.debitAmount,
                     paidAmount = 0.0,
                     remainingAmount = debitsUiState.value.debitAmount,
-                    createdAt = 0L,
-                    modifiedAt = 0L
+                    createdAt = currentMillis,
+                    modifiedAt = currentMillis
                 )
             )
 
@@ -120,5 +123,9 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 getDebits()
             }
         }
+    }
+
+    fun changeSingleDebitModalVisibility(toVisible: Boolean) {
+        updateState { it.copy(showModalInSingleDebit = toVisible) }
     }
 }
