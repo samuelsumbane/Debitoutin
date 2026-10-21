@@ -45,7 +45,8 @@ fun NavButton(
             painter = icon,
             contentDescription = null,
             tint = if (activePage == text) activeColor else textColor,
-            modifier = Modifier.size(45.dp))
+            modifier = Modifier.size(25.dp)
+        )
 
         Text(
             text = text,

@@ -1,6 +1,6 @@
 package com.samuelsumbane.deboutin.presentation.debitspage
 
-import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 
 data class DebitsUiState(

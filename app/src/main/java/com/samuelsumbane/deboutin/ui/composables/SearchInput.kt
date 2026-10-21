@@ -97,8 +97,9 @@ fun SearchInput(
                 )
             } else {
                 Icon(
-                    painter = painterResource(R.drawable.settings),
+                    painter = painterResource(R.drawable.searchoff),
                     contentDescription = "Close research",
+                    modifier = Modifier.size(28.dp)
                 )
             }
         }

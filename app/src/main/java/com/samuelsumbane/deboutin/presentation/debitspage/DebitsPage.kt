@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,9 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
@@ -54,9 +52,7 @@ import com.samuelsumbane.deboutin.ui.composables.NavigationBar
 import com.samuelsumbane.deboutin.ui.composables.SearchInput
 import com.samuelsumbane.deboutin.ui.composables.TextInput
 import com.samuelsumbane.deboutin.ui.minCutShape
-import com.samuelsumbane.deboutin.ui.normalCutShape
 import com.samuelsumbane.deboutin.ui.normalOneCutShape
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 class DebitPageScreen : Screen {
@@ -93,19 +89,7 @@ fun DebitsPage() {
         }
     ) { innerPadding ->
 
-/*        navigator.push(
-            SingleDebitScreen(
-                Debit(1, DebitType.In, "Alfredo", 23.0, 10.0, 13.0, 0L, 0L),
-                debitsViewModel
-            )
-        )*/
 
-       /* Row(modifier = Modifier.padding(innerPadding)) {
-            Text("fdsa")
-        }*/
-
-/*    }
-}*/
         var textInputValue by remember { mutableStateOf("") }
         val debitsList = if (selectedTabIndex == 0) debitsUiState.inDebits else debitsUiState.outDebits
         val navigator = LocalNavigator.currentOrThrow
@@ -182,12 +166,8 @@ fun DebitsPage() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when (selectedTabIndex) {
-                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState) {
-                                textInputValue = it
-                            }
-                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState) {
-                                textInputValue = it
-                            }
+                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState)
+                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState)
                         }
                     }
                 }
@@ -203,7 +183,6 @@ fun TabContent(
     foundDebitsList: List<Debit>,
     debitViewModel: DebitViewModel,
     debitsUiState: DebitsUiState,
-    onSearch: (String) -> Unit
 ) {
     val navigator = LocalNavigator.currentOrThrow
 
@@ -215,7 +194,7 @@ fun TabContent(
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "None debit found with given name or amount",
+                text = "No debit found",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )

@@ -39,7 +39,7 @@ fun NavigationBar(activePage: String) {
 
         NavButton(
             text = "Debits",
-            icon = painterResource(R.drawable.ic_launcher_foreground),
+            icon = painterResource(R.drawable.payments),
             activePage = activePage
         ) {
             navigator.push(DebitPageScreen())

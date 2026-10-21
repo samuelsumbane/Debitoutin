@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -72,4 +73,8 @@ dependencies {
     implementation("io.insert-koin:koin-compose-viewmodel:4.0.4")
     implementation("com.airbnb.android:lottie-compose:6.6.7")
 
+    val room = "2.8.5"
+    implementation("androidx.room:room-runtime:$room")
+    implementation("androidx.room:room-ktx:$room")
+     ksp("androidx.room:room-compiler:$room")
 }

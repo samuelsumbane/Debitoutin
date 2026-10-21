@@ -70,6 +70,10 @@ fun TextInput(
             onValueChange(newValue)
         },
         label = { Text(text = label) },
-        modifier = modifier
+        modifier = modifier,
+        colors = TextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+        )
     )
 }

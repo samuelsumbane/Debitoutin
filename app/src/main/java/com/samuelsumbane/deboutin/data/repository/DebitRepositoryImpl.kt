@@ -1,34 +1,26 @@
 package com.samuelsumbane.deboutin.data.repository
 
-import com.samuelsumbane.deboutin.domain.model.Debit
-import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.data.dao.DebitDao
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.toList
 
-class DebitRepositoryImpl : DebitRepository {
-    var allDebits = listOf(
-        Debit(1, DebitType.In, "Alfredo", 23.0, 10.0, 13.0, 0L, 0L),
-        Debit(2, DebitType.Out, "Wayne", 52.0, 10.0, 43.0, 0L, 0L)
-    )
+class DebitRepositoryImpl(
+    private val dao: DebitDao
+) : DebitRepository {
 
-    override fun getDebits(): Flow<List<Debit>> {
-        return flow { emit(allDebits.toList())}
-    }
+    override fun getDebits(): Flow<List<Debit>> = dao.getAll()
+
 
     override suspend fun addDebit(debit: Debit) {
-        allDebits += Debit(allDebits.last().debitId + 1, debit.type, debit.personName, debit.amount, debit.paidAmount, debit.remainingAmount, debit.createdAt, debit.modifiedAt)
+        dao.insert(debit)
     }
 
-    override suspend fun changePaidAmount(debitId: Int, newAmount: Double) {
-        allDebits.first { it.debitId == debitId }.copy(paidAmount = newAmount, modifiedAt = System.currentTimeMillis())
+    override suspend fun changePaidAmount(id: Int, paidAmount: Double) {
+        dao.update(id, paidAmount)
     }
 
-    override suspend fun deleteDebit(debitId: Int) {
-        val debit = allDebits.find { it.debitId == debitId } ?: return
-        allDebits -= debit
+    override suspend fun deleteDebit(debit: Debit) {
+        dao.delete(debit)
     }
 }

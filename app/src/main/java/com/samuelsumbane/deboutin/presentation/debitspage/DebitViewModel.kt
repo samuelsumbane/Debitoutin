@@ -2,46 +2,40 @@ package com.samuelsumbane.deboutin.presentation.debitspage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
     private val _state = MutableStateFlow(DebitsUiState())
     val debitsUiState = _state.asStateFlow()
 
-    fun updateState(block: (DebitsUiState) -> DebitsUiState) = _state.update(block)
-
     init {
         viewModelScope.launch {
-            getDebits()
+            repo.getDebits().collect { debits ->
+                updateState {
+                    it.copy(
+                        allDebits = debits,
+                        inDebits = debits.filter { debit -> debit.type == DebitType.In },
+                        outDebits = debits.filter { debit -> debit.type == DebitType.Out }
+                    )
+                }
+            }
         }
     }
+
+    fun updateState(block: (DebitsUiState) -> DebitsUiState) = _state.update(block)
 
      fun onEvent(event: DebitUiEvents) {
         when (event) {
             is DebitUiEvents.OnPayDebit -> pay(event.debit, event.debitAmount)
-            is DebitUiEvents.OnDeleteDebit -> deleteDebit(event.debitId)
+            is DebitUiEvents.OnDeleteDebit -> deleteDebit(event.debit)
             is DebitUiEvents.OnFillForm -> fillForm(event.debitType, event.personName, event.debitAmount)
             DebitUiEvents.OnAddDebit -> addDebit()
-        }
-    }
-
-    suspend fun getDebits() {
-        repo.getDebits().collect { debits ->
-            println("theDebits: ${debits.last()}")
-            updateState {
-                it.copy(
-                    allDebits = debits,
-                    inDebits = debits.filter { it.type == DebitType.In },
-                    outDebits = debits.filter { it.type == DebitType.Out }
-                )
-            }
         }
     }
 
@@ -56,14 +50,13 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 updateState { it.copy(remainingAmountError = "Please enter an amount") }
                 return@launch
             }
-            repo.changePaidAmount(debit.debitId, amount)
+            repo.changePaidAmount(debit.id, amount)
         }
     }
 
-    private fun deleteDebit(debitId: Int) {
+    private fun deleteDebit(debit: Debit) {
         viewModelScope.launch {
-            repo.deleteDebit(debitId)
-            getDebits()
+            repo.deleteDebit(debit)
         }
     }
 
@@ -93,7 +86,6 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
             repo.addDebit(
                 Debit(
-                    debitId = Random.nextInt(),
                     type = debitsUiState.value.debitType,
                     personName = debitsUiState.value.personName,
                     amount = debitsUiState.value.debitAmount,
@@ -118,11 +110,6 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             )
         }
         updateState { it.copy(showModal = toVisible) }
-        if (!toVisible) {
-            viewModelScope.launch {
-                getDebits()
-            }
-        }
     }
 
     fun changeSingleDebitModalVisibility(toVisible: Boolean) {

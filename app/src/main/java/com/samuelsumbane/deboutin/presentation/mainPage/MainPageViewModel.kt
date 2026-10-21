@@ -2,7 +2,7 @@ package com.samuelsumbane.deboutin.presentation.mainPage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
 import kotlinx.coroutines.flow.MutableStateFlow

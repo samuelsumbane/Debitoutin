@@ -3,27 +3,18 @@ package com.samuelsumbane.deboutin.presentation.debitspage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +33,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
-import com.samuelsumbane.deboutin.domain.model.Debit
+import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.ui.bigCutShape
 import com.samuelsumbane.deboutin.ui.composables.AppButton
@@ -52,7 +43,6 @@ import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
 import com.samuelsumbane.deboutin.ui.composables.Modal
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.toDuration
 
 
 class SingleDebitScreen(
@@ -112,7 +102,12 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                 )
 
                 val passedTimeInDuration = (System.currentTimeMillis() - debit.createdAt).milliseconds
-                val passedTime = if (passedTimeInDuration.inWholeHours < 1) "${passedTimeInDuration.inWholeMinutes % 60}m" else "${passedTimeInDuration.inWholeHours}:${passedTimeInDuration.inWholeMinutes % 60}"
+                val passedTime =
+                    when(passedTimeInDuration.inWholeHours.toInt()) {
+                        0 -> "${passedTimeInDuration.inWholeMinutes % 60 }m"
+                        in 1..24 -> "${passedTimeInDuration.inWholeHours}h ${passedTimeInDuration.inWholeMinutes % 60}m"
+                        else -> "${passedTimeInDuration.inWholeDays}d, ${passedTimeInDuration.inWholeHours}h ${passedTimeInDuration.inWholeMinutes % 60}m"
+                    }
 
                 listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Created rt", "Passed Time", "Modified at")
                     .zip(
@@ -145,9 +140,8 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                     }
 
                     AppButton(text = "Delete", danger = true) {
-                        debitViewModel.onEvent(DebitUiEvents.OnDeleteDebit(debit.debitId))
-                        navigator.pop()
-                    }
+                        debitViewModel.onEvent(DebitUiEvents.OnDeleteDebit(debit))
+                        navigator.pop() }
                 }
             }
 
