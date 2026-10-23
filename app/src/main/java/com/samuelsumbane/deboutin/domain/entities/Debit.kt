@@ -10,9 +10,11 @@ data class Debit(
     val id: Int = 0,
     val type: DebitType,
     val personName: String,
+    val phoneNumber: String,
     val amount: Double,
     val paidAmount: Double,
     val remainingAmount: Double,
+    val description: String,
     val createdAt: Long,
     val modifiedAt: Long,
 )

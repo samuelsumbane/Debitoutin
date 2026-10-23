@@ -14,6 +14,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
     private val _state = MutableStateFlow(DebitsUiState())
     val debitsUiState = _state.asStateFlow()
 
+    val descriptionMaxLen = 100
     init {
         viewModelScope.launch {
             repo.getDebits().collect { debits ->
@@ -34,7 +35,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         when (event) {
             is DebitUiEvents.OnPayDebit -> pay(event.debit, event.debitAmount)
             is DebitUiEvents.OnDeleteDebit -> deleteDebit(event.debit)
-            is DebitUiEvents.OnFillForm -> fillForm(event.debitType, event.personName, event.debitAmount)
+            is DebitUiEvents.OnFillForm -> fillForm(event.debitType, event.personName, event.debitAmount, event.phoneNumber, event.description)
             DebitUiEvents.OnAddDebit -> addDebit()
         }
     }
@@ -64,10 +65,23 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         debitType: DebitType? = null,
         personName: String? = null,
         debitAmount: Double? = null,
+        phoneNumber: String? = null,
+        description: String? = null
     ) {
         debitType?.let { debitType -> updateState { it.copy(debitType = debitType) } }
         personName?.let { personName -> updateState { it.copy(personName = personName) } }
         debitAmount?.let { debitAmount -> updateState { it.copy(debitAmount = debitAmount) }}
+        phoneNumber?.let { phoneNumber -> updateState { it.copy(phoneNumber = phoneNumber) }}
+        description?.let { description ->
+            if (debitsUiState.value.descriptionLen < descriptionMaxLen) {
+                updateState {
+                    it.copy(
+                        description = description,
+                        descriptionLen = description.length
+                    )
+                }
+            }
+        }
     }
 
     private fun addDebit() {
@@ -78,7 +92,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             }
 
             if (debitsUiState.value.debitAmount == 0.0) {
-                updateState { it.copy(amountError = "Amount should be greater than 0") }
+                updateState { it.copy(amountError = "Please, enter a amount") }
                 return@launch
             }
 
@@ -88,15 +102,18 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 Debit(
                     type = debitsUiState.value.debitType,
                     personName = debitsUiState.value.personName,
+                    phoneNumber = debitsUiState.value.phoneNumber,
                     amount = debitsUiState.value.debitAmount,
                     paidAmount = 0.0,
                     remainingAmount = debitsUiState.value.debitAmount,
+                    description = debitsUiState.value.description,
                     createdAt = currentMillis,
                     modifiedAt = currentMillis
                 )
             )
 
             changeModalVisibility(false)
+            setToastText("Debit added successfully")
         }
     }
 
@@ -107,6 +124,8 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 personNameError = "",
                 debitAmount = 0.0,
                 amountError = "",
+                phoneNumber = "",
+                description = ""
             )
         }
         updateState { it.copy(showModal = toVisible) }
@@ -114,5 +133,9 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
     fun changeSingleDebitModalVisibility(toVisible: Boolean) {
         updateState { it.copy(showModalInSingleDebit = toVisible) }
+    }
+
+    fun setToastText(text: String) {
+        updateState { it.copy(toastText = text) }
     }
 }

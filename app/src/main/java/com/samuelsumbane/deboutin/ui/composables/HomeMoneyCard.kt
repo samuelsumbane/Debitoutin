@@ -50,15 +50,15 @@ fun CircularContainer(amount: Double, subTitle: String) {
     ) {
         Column(
             modifier = Modifier
-                .size(130.dp)
-                .border(2.dp, MaterialTheme.colorScheme.onBackground, RoundedCornerShape(50)),
-            verticalArrangement = Arrangement.SpaceEvenly,
+                .size(180.dp)
+                .border(2.dp, MaterialTheme.colorScheme.onBackground.copy(0.5f), RoundedCornerShape(50)),
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = amount.toString(),
                 fontWeight = FontWeight.Bold,
-                fontSize = 35.sp
+                fontSize = 30.sp
             )
         }
 

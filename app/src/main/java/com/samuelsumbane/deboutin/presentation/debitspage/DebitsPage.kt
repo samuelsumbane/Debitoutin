@@ -1,5 +1,6 @@
 package com.samuelsumbane.deboutin.presentation.debitspage
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
@@ -33,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -51,6 +54,7 @@ import com.samuelsumbane.deboutin.ui.composables.Modal
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
 import com.samuelsumbane.deboutin.ui.composables.SearchInput
 import com.samuelsumbane.deboutin.ui.composables.TextInput
+import com.samuelsumbane.deboutin.ui.composables.toastAlert
 import com.samuelsumbane.deboutin.ui.minCutShape
 import com.samuelsumbane.deboutin.ui.normalOneCutShape
 import org.koin.androidx.compose.koinViewModel
@@ -70,7 +74,6 @@ fun DebitsPage() {
     val primaryColor = MaterialTheme.colorScheme.primary
     val debitsViewModel = koinViewModel<DebitViewModel>()
     val debitsUiState by debitsViewModel.debitsUiState.collectAsStateWithLifecycle()
-    val navigator = LocalNavigator.currentOrThrow
 
     Scaffold(
         bottomBar = {
@@ -89,15 +92,13 @@ fun DebitsPage() {
         }
     ) { innerPadding ->
 
-
         var textInputValue by remember { mutableStateOf("") }
         val debitsList = if (selectedTabIndex == 0) debitsUiState.inDebits else debitsUiState.outDebits
-        val navigator = LocalNavigator.currentOrThrow
 
         val foundDebitsList = remember(debitsList, textInputValue) {
             if (textInputValue.isBlank()) debitsList
             else {
-                debitsList.filter { it.personName == textInputValue || it.amount.toString() == textInputValue }
+                debitsList.filter { it.personName.contains(textInputValue, ignoreCase = true) || it.amount.toString().contains(textInputValue) }
             }
         }
 
@@ -114,7 +115,7 @@ fun DebitsPage() {
                     SearchInput(
                         value = textInputValue,
                         onValueChange = { textInputValue = it },
-                        placeholder = "Search ${if (selectedTabIndex == 0) "in" else "out" }  debits",
+                        placeholder = "Search ${if (selectedTabIndex == 0) "in" else "out" } debits",
                         modifier = Modifier
                             .fillMaxWidth(0.85f)
                             .height(45.dp)
@@ -166,14 +167,15 @@ fun DebitsPage() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when (selectedTabIndex) {
-                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState)
+                            0 -> {
+                                TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState)
+                            }
                             1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState)
                         }
                     }
                 }
             }
         }
-
     }
 }
 
@@ -185,6 +187,8 @@ fun TabContent(
     debitsUiState: DebitsUiState,
 ) {
     val navigator = LocalNavigator.currentOrThrow
+    debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitType = debitType))
+    val context = LocalContext.current
 
     if (foundDebitsList.isEmpty()) {
         Row(
@@ -237,6 +241,23 @@ fun TabContent(
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
                 ErrorText(debitsUiState.amountError)
 
+                TextInput(
+                    label = "Phone number (Optional)",
+                    value = debitsUiState.phoneNumber
+                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(phoneNumber = it)) }
+
+                TextInput(
+                    label = "Description (Optional)",
+                    value = debitsUiState.description,
+                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(description = it)) }
+                Text(
+                    text = "${debitsUiState.descriptionLen}/${debitViewModel.descriptionMaxLen}",
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .padding(end = 10.dp)
+                        .align(Alignment.End)
+                )
+
                 Row(
                     modifier = Modifier
                         .padding(top = 9.dp)
@@ -255,4 +276,10 @@ fun TabContent(
             }
         }
     }
+
+    if (debitsUiState.toastText.isNotBlank()) {
+        toastAlert(context, "Debit added successful")
+        debitViewModel.setToastText("")
+    }
+
 }

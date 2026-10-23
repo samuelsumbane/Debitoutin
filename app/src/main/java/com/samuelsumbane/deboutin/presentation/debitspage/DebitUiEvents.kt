@@ -9,7 +9,9 @@ sealed interface DebitUiEvents {
     data class OnFillForm(
         val debitType: DebitType? = null,
         val personName: String? = null,
-        val debitAmount: Double? = null
+        val debitAmount: Double? = null,
+        val phoneNumber: String? = null,
+        val description: String? = null
     ) : DebitUiEvents
     data object OnAddDebit : DebitUiEvents
 }

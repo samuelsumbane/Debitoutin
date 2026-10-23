@@ -17,10 +17,10 @@ interface DebitDao {
     suspend fun insert(debit: Debit)
 
     @Query("""
-        UPDATE Debits SET paidAmount = :paidAmount
+        UPDATE Debits SET paidAmount = :paidAmount, modifiedAt = :modifiedAt
         WHERE id = :id
     """)
-    suspend fun update(id: Int, paidAmount: Double)
+    suspend fun update(id: Int, paidAmount: Double, modifiedAt: Long)
 
     @Delete
     suspend fun delete(debit: Debit)

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +34,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
+import com.samuelsumbane.deboutin.core.convertLongToDateTimeString
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.ui.bigCutShape
@@ -96,23 +98,25 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                 Text(
                     text = debit.personName,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
+                    fontSize = 19.sp,
                     modifier = Modifier
-                        .padding(25.dp, 10.dp)
+                        .padding(25.dp, 13.dp)
                 )
+                val createdAt = convertLongToDateTimeString(debit.createdAt)
+                val modifiedAt = convertLongToDateTimeString(debit.modifiedAt)
 
                 val passedTimeInDuration = (System.currentTimeMillis() - debit.createdAt).milliseconds
                 val passedTime =
                     when(passedTimeInDuration.inWholeHours.toInt()) {
-                        0 -> "${passedTimeInDuration.inWholeMinutes % 60 }m"
-                        in 1..24 -> "${passedTimeInDuration.inWholeHours}h ${passedTimeInDuration.inWholeMinutes % 60}m"
-                        else -> "${passedTimeInDuration.inWholeDays}d, ${passedTimeInDuration.inWholeHours}h ${passedTimeInDuration.inWholeMinutes % 60}m"
+                        0 -> "${passedTimeInDuration.inWholeMinutes % 60 }Min"
+                        in 1..24 -> "${passedTimeInDuration.inWholeHours}H ${passedTimeInDuration.inWholeMinutes % 60}Min"
+                        else -> "${passedTimeInDuration.inWholeDays}d, ${passedTimeInDuration.inWholeHours}H ${ passedTimeInDuration.inWholeMinutes % 60}Min"
                     }
 
-                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Created rt", "Passed Time", "Modified at")
+                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Description", "Created at", "Passed Time", "Modified at")
                     .zip(
                         listOf(
-                            debit.type, debit.amount, debit.paidAmount, debit.remainingAmount, debit.createdAt, passedTime, debit.modifiedAt
+                            debit.type, debit.amount, debit.paidAmount, debit.remainingAmount, debit.description, createdAt, passedTime, modifiedAt
                         )
                     )
                     .forEachIndexed { index, pair ->
@@ -123,8 +127,12 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                                 .padding(4.dp, 0.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = pair.first)
-                            Text(text = pair.second.toString(), fontWeight = if (pair.first == "Name") FontWeight.Bold else FontWeight.Normal)
+                            Text(text = pair.first, modifier = Modifier.padding(end = 20.dp))
+                            Text(
+                                text = pair.second.toString(),
+                                fontWeight = if (pair.first == "Name") FontWeight.Bold else FontWeight.Normal,
+                                textAlign = TextAlign.Justify
+                            )
                         }
                     }
                 HorizontalDivider(thickness = 1.dp, modifier = Modifier.padding(top = 20.dp))
