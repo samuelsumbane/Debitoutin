@@ -17,6 +17,7 @@ import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.CircularContainer
 import com.samuelsumbane.deboutin.ui.composables.HomePageTitle
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
+import com.samuelsumbane.deboutin.ui.composables.SelectBox
 import org.koin.compose.viewmodel.koinViewModel
 
 class HomePageScreen : Screen {
@@ -53,7 +54,8 @@ fun HomePage() {
                     .padding()
                     .align(Alignment.Center)
             ) {
-                CircularContainer(homeUiState.totalToPay, "Amount to pay")
+                SelectBox("Linux", listOf("Windows", "MacOs")) { }
+//                CircularContainer(homeUiState.totalToPay, "Amount to pay")
                 Spacer(Modifier.fillMaxHeight(0.1f))
                 CircularContainer(homeUiState.totalToBePaid, "Amount to be paid")
             }

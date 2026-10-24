@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings">Configuración</string>
+    <string name="language">Idioma</string>
+    <string name="en">Inglés</string>
+    <string name="pt">Portugués</string>
+    <string name="es">Español</string>
+    <string name="fr">Francés</string>
+</resources>

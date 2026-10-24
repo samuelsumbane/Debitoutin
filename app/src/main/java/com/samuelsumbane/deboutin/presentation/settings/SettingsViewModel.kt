@@ -2,10 +2,12 @@ package com.samuelsumbane.deboutin.presentation.settings
 
 import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.samuelsumbane.deboutin.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val settingRepo: SettingsRepository
@@ -26,6 +28,27 @@ class SettingsViewModel(
                 idiom = savedIdiom,
                 currency = savedCurrency
             )
+        }
+    }
+
+    fun saveTheme(newTheme: String) {
+        viewModelScope.launch {
+            updateState { it.copy(theme = newTheme) }
+            settingRepo.saveTheme(newTheme)
+        }
+    }
+
+    fun saveIdiom(newIdiom: String) {
+        viewModelScope.launch {
+            updateState { it.copy(idiom = newIdiom) }
+            settingRepo.saveIdiom(newIdiom)
+        }
+    }
+
+    fun saveCurrency(newCurrency: String) {
+        viewModelScope.launch {
+            updateState { it.copy(currency = newCurrency) }
+            settingRepo.saveCurrency(newCurrency)
         }
     }
 }

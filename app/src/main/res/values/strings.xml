@@ -1,3 +1,17 @@
 <resources>
-    <string name="app_name">Deboutin</string>
+    <string name="app_name" translatable="false">Deboutin</string>
+    <string name="settings">Paramètres</string>
+    <string name="language">Langue</string>
+    <string name="en">Anglais</string>
+    <string name="pt">Portugais</string>
+    <string name="es">Espagnol</string>
+    <string name="fr">Français</string>
+    <string name="dark">Dark</string>
+    <string name="light">Light</string>
+    <string name="system">System</string>
+    <string name="mode">Mode</string>
+    <string name="currency">Currency</string>
+    <string name="mode_description">Mode description</string>
+    <string name="language_description">Language description</string>
+    <string name="currency_description">Curreny Description</string>
 </resources>
