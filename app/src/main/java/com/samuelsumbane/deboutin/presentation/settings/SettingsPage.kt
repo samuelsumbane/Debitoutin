@@ -33,9 +33,11 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.core.AppMode
+import com.samuelsumbane.deboutin.data.currencyList
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppHorizontalDivider
 import com.samuelsumbane.deboutin.ui.composables.ConfigItem
+import com.samuelsumbane.deboutin.ui.composables.SelectBox
 import com.samuelsumbane.deboutin.ui.normalCutShape
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -112,7 +114,6 @@ fun CommonSettingsPage() {
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(Modifier.fillMaxHeight(0.2f))
 
                     LazyColumn(
                         modifier = Modifier
@@ -128,20 +129,45 @@ fun CommonSettingsPage() {
                                 title = stringResource(R.string.mode),
                                 description = stringResource(R.string.mode_description)
                             ) {
-
+                                SelectBox(
+                                    selectedOption = settingsUiState.theme,
+                                    optionList = AppMode.entries.map { it.value }
+                                ) {
+                                    settingsViewModel.onEvent(SettingsUiEvents.OnUpdateTheme(it))
+                                }
                             }
+
                             AppHorizontalDivider()
 
                             ConfigItem(
                                 title = stringResource(R.string.language),
                                 description = stringResource(R.string.language_description)
-                            ) {}
+                            ) {
+                                SelectBox(
+                                    selectedOption = settingsUiState.idiom,
+                                    optionList = listOf(
+                                        stringResource(R.string.en),
+                                        stringResource(R.string.es),
+                                        stringResource(R.string.fr),
+                                        stringResource(R.string.pt)
+                                    )
+                                ) {
+                                    settingsViewModel.onEvent(SettingsUiEvents.OnUpdateIdiom(it))
+                                }
+                            }
                             AppHorizontalDivider()
 
                             ConfigItem(
                                 title = stringResource(R.string.currency),
                                 description = stringResource(R.string.currency_description)
-                            ) { }
+                            ) {
+                                SelectBox(
+                                    selectedOption = settingsUiState.currency,
+                                    optionList = currencyList
+                                ) {
+                                    settingsViewModel.onEvent(SettingsUiEvents.OnUpdateCurrency(it))
+                                }
+                            }
                         }
                     }
                 }

@@ -54,8 +54,8 @@ fun HomePage() {
                     .padding()
                     .align(Alignment.Center)
             ) {
-                SelectBox("Linux", listOf("Windows", "MacOs")) { }
-//                CircularContainer(homeUiState.totalToPay, "Amount to pay")
+//                SelectBox("Linux", listOf("Windows", "MacOs")) { }
+                CircularContainer(homeUiState.totalToPay, "Amount to pay")
                 Spacer(Modifier.fillMaxHeight(0.1f))
                 CircularContainer(homeUiState.totalToBePaid, "Amount to be paid")
             }

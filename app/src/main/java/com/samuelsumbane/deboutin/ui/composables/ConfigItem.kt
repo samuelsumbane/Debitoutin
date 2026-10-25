@@ -30,19 +30,13 @@ fun ConfigItem(
             .padding(10.dp)
     ) {
         Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        Row(
+        Column(
             modifier = Modifier
                 .padding(top = 8.dp)
                 .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(0.7f)
-            ) {
-                Text(text = description, fontSize = 15.sp)
-            }
+            Text(text = description, fontSize = 15.sp)
             content()
         }
     }

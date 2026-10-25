@@ -24,12 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.samuelsumbane.deboutin.R
+import com.samuelsumbane.deboutin.ui.normalCutShape
 
 
 @Composable
@@ -42,14 +44,12 @@ fun SelectBox(
 
     Column(
         modifier = Modifier
-            .padding(10.dp)
+            .padding(0.dp, 10.dp)
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.secondary)
-            .padding(10.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
                 text  = selectedOption,
@@ -64,19 +64,24 @@ fun SelectBox(
             IconButton(
                 onClick = { expanded = !expanded }
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.home),
-                    contentDescription = ""
-                )
+                if (expanded) {
+                    ArrowIcon(
+                        modifier = Modifier
+                            .rotate(180f)
+                    )
+                } else {
+                    ArrowIcon()
+                }
+
             }
         }
 
         if (expanded) {
             LazyColumn(
                 modifier = Modifier
-//               .padding()
                     .fillMaxWidth()
                     .heightIn(10.dp, max = 240.dp)
+                    .background(MaterialTheme.colorScheme.secondary, shape = normalCutShape)
             ) {
                 items(optionList) {
                     Text(
@@ -84,7 +89,10 @@ fun SelectBox(
                         modifier = Modifier
                             .padding(top = 10.dp, start = 5.dp, bottom = 10.dp)
                             .fillMaxWidth()
-                            .clickable { onOptionClicked(it) }
+                            .clickable {
+                                onOptionClicked(it)
+                                expanded = false
+                            }
                             .padding(10.dp)
                     )
                 }

@@ -17,6 +17,19 @@ class SettingsViewModel(
 
     fun updateState(block: (SettingUiState) -> SettingUiState) = _settingState.update(block)
 
+    init {
+        viewModelScope.launch {
+            loadSettings()
+        }
+    }
+
+    fun onEvent(event: SettingsUiEvents) {
+        when (event) {
+            is SettingsUiEvents.OnUpdateTheme -> saveTheme(event.newTheme)
+            is SettingsUiEvents.OnUpdateIdiom -> saveIdiom(event.newIdiom)
+            is SettingsUiEvents.OnUpdateCurrency -> saveCurrency(event.newCurrency)
+        }
+    }
     suspend fun loadSettings() {
         val savedIdiom = settingRepo.getIdiom()
         val savedTheme = settingRepo.getTheme()
