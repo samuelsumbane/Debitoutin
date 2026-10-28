@@ -11,3 +11,10 @@ fun convertLongToDateTimeString(long: Long): String {
     val time = instant.toLocalDateTime(TimeZone.currentSystemDefault()).time
     return "%02d/%02d/%04d %02d:%02d".format(localDate.dayOfMonth, localDate.monthNumber, localDate.year, time.hour, time.minute)
 }
+
+fun Double.moneyFormat(): String {
+    val splitedAmount = this.toString().split(".")
+    val rightValue = splitedAmount.first()
+    val leftValue = splitedAmount.last().take(2)
+    return "${rightValue}.$leftValue"
+}

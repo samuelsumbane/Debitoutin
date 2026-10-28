@@ -53,7 +53,7 @@ fun SearchInput(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                textStyle = TextStyle(color = Color.White, fontSize = 17.sp),
+                textStyle = TextStyle(color = MaterialTheme.colorScheme.onBackground, fontSize = 17.sp),
                 modifier = modifier
                     .fillMaxWidth(0.85f)
 //            .background(color = Color.Transparent, RoundedCornerShape(2.dp))
@@ -68,13 +68,13 @@ fun SearchInput(
                         Icon(
                             painter = painterResource(R.drawable.search),
                             contentDescription = "search Input",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(start = 7.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Box {
                             if (value.isEmpty()) {
-                                Text(placeholder, color = Color.White, fontSize = 17.sp)
+                                Text(placeholder, color = MaterialTheme.colorScheme.onBackground, fontSize = 17.sp)
                             }
                             innerTextField()
                         }

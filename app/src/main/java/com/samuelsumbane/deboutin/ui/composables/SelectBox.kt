@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.ui.normalCutShape
+import com.samuelsumbane.deboutin.ui.normalExceptOneCutShape
 
 
 @Composable
@@ -48,6 +49,8 @@ fun SelectBox(
             .fillMaxWidth()
     ) {
         Row(
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.secondary),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -57,7 +60,7 @@ fun SelectBox(
                 modifier = Modifier
                     .padding(end = 10.dp)
                     .fillMaxWidth(0.90f)
-                    .border(1.dp, MaterialTheme.colorScheme.onBackground)
+                    .background(MaterialTheme.colorScheme.secondary)
                     .clickable { expanded = !expanded }
                     .padding(10.dp)
             )
@@ -81,7 +84,7 @@ fun SelectBox(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(10.dp, max = 240.dp)
-                    .background(MaterialTheme.colorScheme.secondary, shape = normalCutShape)
+                    .background(MaterialTheme.colorScheme.secondary.copy(0.8f), shape = normalExceptOneCutShape)
             ) {
                 items(optionList) {
                     Text(

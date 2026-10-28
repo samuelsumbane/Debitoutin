@@ -5,4 +5,14 @@
     <string name="pt">Portugués</string>
     <string name="es">Español</string>
     <string name="fr">Francés</string>
+    <string name="dark">Oscuro</string>
+    <string name="light">Claro</string>
+    <string name="system">Sistema</string>
+    <string name="mode">Modo</string>
+    <string name="currency">Moneda</string>
+    <string name="mode_description">Descripción del modo</string>
+    <string name="language_description">Descripción del idioma</string>
+    <string name="currency_description">Descripción de la moneda</string>
+    <string name="days">días</string>
+    <string name="of">de</string>
 </resources>

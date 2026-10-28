@@ -1,10 +1,9 @@
 package com.samuelsumbane.deboutin.ui.composables
 
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,7 +21,6 @@ fun DoubleInputField(
     label: String,
     value: Double?,
     modifier: Modifier = Modifier,
-    componentColor: Color = Color.White,
     onValueChange: (Double?) -> Unit
 ) {
     var fieldValue by remember {
@@ -51,8 +49,9 @@ fun DoubleInputField(
         singleLine = true,
         modifier = modifier,
         colors = TextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
+            focusedTextColor = MaterialTheme.colorScheme.onBackground,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
         )
     )
 }
@@ -62,6 +61,7 @@ fun TextInput(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text,
     onValueChange: (String) -> Unit
 ) {
     OutlinedTextField(
@@ -72,8 +72,11 @@ fun TextInput(
         label = { Text(text = label) },
         modifier = modifier,
         colors = TextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-        )
+            focusedTextColor = MaterialTheme.colorScheme.onBackground,
+            unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
+        ),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
     )
 }

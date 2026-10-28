@@ -25,8 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,8 +37,10 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.core.convertLongToDateTimeString
+import com.samuelsumbane.deboutin.core.moneyFormat
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.presentation.settings.SettingUiState
 import com.samuelsumbane.deboutin.ui.bigCutShape
 import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
@@ -49,17 +53,22 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class SingleDebitScreen(
     val debit: Debit,
-    val debitViewModel: DebitViewModel
+    val debitViewModel: DebitViewModel,
+    val settingsUiState: SettingUiState
 ) : Screen {
     @Composable
     override fun Content() {
-        SingleDebitPage(debit, debitViewModel)
+        SingleDebitPage(debit, debitViewModel, settingsUiState)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
+fun SingleDebitPage(
+    debit: Debit,
+    debitViewModel: DebitViewModel,
+    settingsUiState: SettingUiState
+) {
     val navigator = LocalNavigator.currentOrThrow
     val singleDebitUiState by debitViewModel.debitsUiState.collectAsStateWithLifecycle()
     var toPayAmount by remember { mutableStateOf<Double?>(0.0) }
@@ -79,18 +88,16 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                 }
             )
         },
-
-
     )  { innerPadding ->
         AppContainer(modifier = Modifier.padding(innerPadding)) {
             Column(
                 modifier = Modifier
                     .padding(20.dp)
                     .fillMaxWidth()
-                    .background(Color.Black.copy(0.5f), shape = bigCutShape)
+                    .background(MaterialTheme.colorScheme.background.copy(0.2f), shape = bigCutShape)
                     .align(Alignment.Center)
                     .border(
-                        width = 0.5.dp,
+                        width = 1.dp,
                         color = if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
                         shape = bigCutShape
                     )
@@ -110,13 +117,13 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                     when(passedTimeInDuration.inWholeHours.toInt()) {
                         0 -> "${passedTimeInDuration.inWholeMinutes % 60 }Min"
                         in 1..24 -> "${passedTimeInDuration.inWholeHours}H ${passedTimeInDuration.inWholeMinutes % 60}Min"
-                        else -> "${passedTimeInDuration.inWholeDays}d, ${passedTimeInDuration.inWholeHours}H ${ passedTimeInDuration.inWholeMinutes % 60}Min"
+                        else -> "${passedTimeInDuration.inWholeDays} ${stringResource(R.string.days)}"
                     }
 
-                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Description", "Created at", "Passed Time", "Modified at")
+                listOf("Type", "Amount", "Paid amount", "Remaining Amount", "Description", "Phone", "Created at", "Passed Time", "Modified at")
                     .zip(
                         listOf(
-                            debit.type, debit.amount, debit.paidAmount, debit.remainingAmount, debit.description, createdAt, passedTime, modifiedAt
+                            debit.type, "${debit.amount.moneyFormat()} ${settingsUiState.currency}", "${debit.paidAmount.moneyFormat()} ${settingsUiState.currency}", "${debit.remainingAmount.moneyFormat()} ${settingsUiState.currency}", debit.description, debit.phoneNumber, createdAt, passedTime, modifiedAt
                         )
                     )
                     .forEachIndexed { index, pair ->
@@ -131,7 +138,8 @@ fun SingleDebitPage(debit: Debit, debitViewModel: DebitViewModel) {
                             Text(
                                 text = pair.second.toString(),
                                 fontWeight = if (pair.first == "Name") FontWeight.Bold else FontWeight.Normal,
-                                textAlign = TextAlign.Justify
+                                textAlign = TextAlign.Justify,
+                                textDecoration = if (index == 5) TextDecoration.Underline else TextDecoration.None
                             )
                         }
                     }

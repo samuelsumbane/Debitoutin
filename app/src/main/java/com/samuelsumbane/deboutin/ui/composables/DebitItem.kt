@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.samuelsumbane.deboutin.core.moneyFormat
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.ui.normalCutShape
 
@@ -35,10 +36,10 @@ fun DebitItem(
           .padding(20.dp, 10.dp)
           .fillMaxWidth()
           .height(50.dp)
-          .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f), normalCutShape)
+          .background(MaterialTheme.colorScheme.background.copy(alpha = 0.2f), normalCutShape)
           .border(
-              0.5.dp,
-              color = if (debitType == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
+              1.dp,
+              color = if (debitType == DebitType.In) MaterialTheme.colorScheme.primary else Color.Red,
               shape = normalCutShape
           )
           .clickable { onClick() }
@@ -48,7 +49,7 @@ fun DebitItem(
   ) {
       Text(text = name)
       Text(
-          text = amount.toString(),
+          text = amount.moneyFormat(),
           fontWeight = FontWeight.Bold,
           fontStyle = FontStyle.Italic,
           fontSize = 17.sp

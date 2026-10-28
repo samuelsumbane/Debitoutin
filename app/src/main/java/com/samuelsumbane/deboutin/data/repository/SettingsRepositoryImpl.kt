@@ -4,12 +4,13 @@ import com.samuelsumbane.deboutin.core.AppMode
 import com.samuelsumbane.deboutin.data.currencyList
 import com.samuelsumbane.deboutin.domain.SettingsManager
 import com.samuelsumbane.deboutin.domain.repository.SettingsRepository
+import kotlinx.coroutines.flow.Flow
 
 class SettingsRepositoryImpl(
     private val manager: SettingsManager
 ) : SettingsRepository {
-    override suspend fun getTheme(): String {
-        return manager.readSavedStringsValues(manager.theme) ?: AppMode.SYSTEM.value
+    override suspend fun getTheme(): Flow<String> {
+        return manager.readStringValuesFlow(manager.theme, AppMode.SYSTEM.value)
     }
 
     override suspend fun getIdiom(): String {

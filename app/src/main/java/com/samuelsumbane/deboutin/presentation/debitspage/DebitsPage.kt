@@ -35,15 +35,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.presentation.settings.SettingUiState
+import com.samuelsumbane.deboutin.presentation.settings.SettingsViewModel
 import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
@@ -59,7 +64,7 @@ import com.samuelsumbane.deboutin.ui.minCutShape
 import com.samuelsumbane.deboutin.ui.normalOneCutShape
 import org.koin.androidx.compose.koinViewModel
 
-class DebitPageScreen : Screen {
+class DebitPageScreen() : Screen {
     @Composable
     override fun Content() {
         DebitsPage()
@@ -74,6 +79,9 @@ fun DebitsPage() {
     val primaryColor = MaterialTheme.colorScheme.primary
     val debitsViewModel = koinViewModel<DebitViewModel>()
     val debitsUiState by debitsViewModel.debitsUiState.collectAsStateWithLifecycle()
+    val settingViewModel = org.koin.compose.viewmodel.koinViewModel<SettingsViewModel>()
+    val settingUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
+
 
     Scaffold(
         bottomBar = {
@@ -167,10 +175,8 @@ fun DebitsPage() {
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when (selectedTabIndex) {
-                            0 -> {
-                                TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState)
-                            }
-                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState)
+                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState, debitsList, settingUiState)
+                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState, debitsList, settingUiState)
                         }
                     }
                 }
@@ -185,6 +191,8 @@ fun TabContent(
     foundDebitsList: List<Debit>,
     debitViewModel: DebitViewModel,
     debitsUiState: DebitsUiState,
+    debitList: List<Debit>,
+    settingUiState: SettingUiState
 ) {
     val navigator = LocalNavigator.currentOrThrow
     debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitType = debitType))
@@ -211,9 +219,21 @@ fun TabContent(
         ) {
             items(foundDebitsList) { debit ->
                 DebitItem(debit.personName, debit.type, debit.amount) {
-                    navigator.push(SingleDebitScreen(debit, debitViewModel))
+                    navigator.push(SingleDebitScreen(debit, debitViewModel, settingUiState))
                 }
             }
+        }
+        Row(
+           modifier = Modifier
+               .fillMaxWidth()
+               .height(50.dp)
+               .padding(10.dp)
+        ) {
+            Text(
+                text = "$foundDebitsList.size ${stringResource(R.string.of)} $debitList.size",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 12.sp
+            )
         }
     }
 
@@ -243,7 +263,8 @@ fun TabContent(
 
                 TextInput(
                     label = "Phone number (Optional)",
-                    value = debitsUiState.phoneNumber
+                    value = debitsUiState.phoneNumber,
+                    keyboardType = KeyboardType.Phone
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(phoneNumber = it)) }
 
                 TextInput(

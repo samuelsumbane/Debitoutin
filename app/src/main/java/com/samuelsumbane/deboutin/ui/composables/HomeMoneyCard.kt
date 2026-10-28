@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.samuelsumbane.deboutin.core.moneyFormat
+
 /*
 @Composable
 fun HomeMoneyCard(
@@ -44,22 +47,38 @@ fun HomeMoneyCard(
 }*/
 
 @Composable
-fun CircularContainer(amount: Double, subTitle: String) {
+fun CircularContainer(
+    amount: Double,
+    subTitle: String,
+    currency: String
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
             modifier = Modifier
-                .size(180.dp)
+                .size(195.dp)
                 .border(2.dp, MaterialTheme.colorScheme.onBackground.copy(0.5f), RoundedCornerShape(50)),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = amount.toString(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 30.sp
-            )
+            Row(
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Text(
+                    text = amount.moneyFormat(),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 30.sp,
+                    modifier = Modifier
+                        .padding(end = 5.dp)
+                )
+
+                Text(
+                    text = currency,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+            }
         }
 
         Text(text = subTitle, fontSize = 14.sp)

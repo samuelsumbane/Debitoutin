@@ -18,8 +18,8 @@ val normalCutShape = CutCornerShape(
 )
 val normalExceptOneCutShape = CutCornerShape(
     topStart = 0.dp,
-    topEnd = 14.dp,
-    bottomStart = 0.dp,
+    topEnd = 0.dp,
+    bottomStart = 14.dp,
     bottomEnd = 0.dp
 )
 

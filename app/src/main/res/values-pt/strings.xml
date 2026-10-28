@@ -1,8 +1,18 @@
 <resources>
-    <string name="settings">Configurações</string>
+    <string name="settings">Definições</string>
     <string name="language">Idioma</string>
     <string name="en">Inglês</string>
     <string name="pt">Português</string>
     <string name="es">Espanhol</string>
     <string name="fr">Francês</string>
+    <string name="dark">Escuro</string>
+    <string name="light">Claro</string>
+    <string name="system">Sistema</string>
+    <string name="mode">Modo</string>
+    <string name="currency">Moeda</string>
+    <string name="mode_description">Descrição do modo</string>
+    <string name="language_description">Descrição do idioma</string>
+    <string name="currency_description">Descrição da moeda</string>
+    <string name="days">dias</string>
+    <string name="of">de</string>
 </resources>

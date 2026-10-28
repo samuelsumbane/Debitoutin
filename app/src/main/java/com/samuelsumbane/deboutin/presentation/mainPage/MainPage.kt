@@ -13,11 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
+import com.samuelsumbane.deboutin.presentation.settings.SettingsViewModel
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.CircularContainer
 import com.samuelsumbane.deboutin.ui.composables.HomePageTitle
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
-import com.samuelsumbane.deboutin.ui.composables.SelectBox
 import org.koin.compose.viewmodel.koinViewModel
 
 class HomePageScreen : Screen {
@@ -37,15 +37,18 @@ fun HomePage() {
 
         val mainViewModel = koinViewModel<MainPageViewModel>()
         val homeUiState by mainViewModel.homePageUiState.collectAsStateWithLifecycle()
+        val settingViewModel = koinViewModel<SettingsViewModel>()
+        val settingUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
 
         LaunchedEffect(Unit) {
             mainViewModel.getDebits()
         }
 
-        AppContainer (Modifier.padding(innerPadding)) {
+        AppContainer (
+            Modifier.padding(innerPadding)) {
             HomePageTitle(
                 modifier = Modifier
-                    .padding(start = 50.dp, top = 50.dp)
+                    .padding(start = 50.dp, top = 20.dp)
                     .align(Alignment.TopStart)
             )
 
@@ -54,10 +57,9 @@ fun HomePage() {
                     .padding()
                     .align(Alignment.Center)
             ) {
-//                SelectBox("Linux", listOf("Windows", "MacOs")) { }
-                CircularContainer(homeUiState.totalToPay, "Amount to pay")
+                CircularContainer(homeUiState.totalToPay, "Amount to pay", settingUiState.currency)
                 Spacer(Modifier.fillMaxHeight(0.1f))
-                CircularContainer(homeUiState.totalToBePaid, "Amount to be paid")
+                CircularContainer(homeUiState.totalToBePaid, "Amount to be paid", settingUiState.currency)
             }
         }
     }

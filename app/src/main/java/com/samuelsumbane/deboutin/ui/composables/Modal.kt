@@ -27,7 +27,7 @@ fun Modal(
     BasicAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondary, bigCutShape),
+            .background(MaterialTheme.colorScheme.background, bigCutShape),
         properties = DialogProperties(
             dismissOnBackPress = true
         )
@@ -39,7 +39,7 @@ fun Modal(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
                     .padding(15.dp)
             )

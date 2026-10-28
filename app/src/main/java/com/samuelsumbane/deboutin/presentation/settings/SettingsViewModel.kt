@@ -1,6 +1,8 @@
 package com.samuelsumbane.deboutin.presentation.settings
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.MutableState
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samuelsumbane.deboutin.domain.repository.SettingsRepository
@@ -20,29 +22,38 @@ class SettingsViewModel(
     init {
         viewModelScope.launch {
             loadSettings()
+            loadThemeInFlow()
         }
     }
 
     fun onEvent(event: SettingsUiEvents) {
         when (event) {
             is SettingsUiEvents.OnUpdateTheme -> saveTheme(event.newTheme)
-            is SettingsUiEvents.OnUpdateIdiom -> saveIdiom(event.newIdiom)
+            is SettingsUiEvents.OnUpdateIdiom -> changeLanguage(event.newIdiom)
             is SettingsUiEvents.OnUpdateCurrency -> saveCurrency(event.newCurrency)
         }
     }
+
     suspend fun loadSettings() {
         val savedIdiom = settingRepo.getIdiom()
-        val savedTheme = settingRepo.getTheme()
         val savedCurrency = settingRepo.getCurrency()
 
         updateState {
             it.copy(
-                theme = savedTheme,
                 idiom = savedIdiom,
                 currency = savedCurrency
             )
         }
     }
+
+    fun loadThemeInFlow() {
+        viewModelScope.launch {
+            settingRepo.getTheme().collect { newTheme ->
+                updateState { it.copy(theme = newTheme) }
+            }
+        }
+    }
+
 
     fun saveTheme(newTheme: String) {
         viewModelScope.launch {
@@ -56,6 +67,15 @@ class SettingsViewModel(
             updateState { it.copy(idiom = newIdiom) }
             settingRepo.saveIdiom(newIdiom)
         }
+    }
+
+
+    fun changeLanguage(language: String) {
+        AppCompatDelegate.setApplicationLocales(
+            LocaleListCompat.forLanguageTags(language)
+        )
+        val localeList = LocaleListCompat.forLanguageTags(language)
+        AppCompatDelegate.setApplicationLocales(localeList)
     }
 
     fun saveCurrency(newCurrency: String) {
