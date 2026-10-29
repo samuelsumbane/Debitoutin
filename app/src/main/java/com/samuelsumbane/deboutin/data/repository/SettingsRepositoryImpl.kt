@@ -13,10 +13,6 @@ class SettingsRepositoryImpl(
         return manager.readStringValuesFlow(manager.theme, AppMode.SYSTEM.value)
     }
 
-    override suspend fun getIdiom(): String {
-        return manager.readSavedStringsValues(manager.idiom) ?: "en"
-    }
-
     override suspend fun getCurrency(): String {
         return manager.readSavedStringsValues(manager.currency) ?: currencyList.first()
     }
@@ -25,9 +21,6 @@ class SettingsRepositoryImpl(
         manager.saveStringsValues(manager.theme, theme)
     }
 
-    override suspend fun saveIdiom(idiom: String) {
-        manager.saveStringsValues(manager.idiom, idiom)
-    }
 
     override suspend fun saveCurrency(currency: String) {
         manager.saveStringsValues(manager.currency, currency)

@@ -28,7 +28,7 @@ fun NavigationBar(activePage: String) {
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         NavButton(
-            text = "Home",
+            text = stringResource(R.string.home),
             icon = painterResource(R.drawable.home),
             activePage = activePage
         ) {
@@ -36,7 +36,7 @@ fun NavigationBar(activePage: String) {
         }
 
         NavButton(
-            text = "Debits",
+            text = stringResource(R.string.debits),
             icon = painterResource(R.drawable.payments),
             activePage = activePage
         ) {

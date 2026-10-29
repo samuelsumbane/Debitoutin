@@ -22,8 +22,10 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                     it.copy(
                         allDebits = debits,
                         inDebits = debits.filter { debit -> debit.type == DebitType.In },
-                        outDebits = debits.filter { debit -> debit.type == DebitType.Out }
+                        outDebits = debits.filter { debit -> debit.type == DebitType.Out },
+                        pageStae = PageState.Data
                     )
+
                 }
             }
         }

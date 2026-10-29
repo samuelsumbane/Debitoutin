@@ -35,12 +35,10 @@ class SettingsViewModel(
     }
 
     suspend fun loadSettings() {
-        val savedIdiom = settingRepo.getIdiom()
         val savedCurrency = settingRepo.getCurrency()
 
         updateState {
             it.copy(
-                idiom = savedIdiom,
                 currency = savedCurrency
             )
         }
@@ -59,13 +57,6 @@ class SettingsViewModel(
         viewModelScope.launch {
             updateState { it.copy(theme = newTheme) }
             settingRepo.saveTheme(newTheme)
-        }
-    }
-
-    fun saveIdiom(newIdiom: String) {
-        viewModelScope.launch {
-            updateState { it.copy(idiom = newIdiom) }
-            settingRepo.saveIdiom(newIdiom)
         }
     }
 

@@ -18,5 +18,6 @@ data class DebitsUiState(
     val descriptionLen: Int = 0,
     val showModal: Boolean = false,
     val showModalInSingleDebit: Boolean = false,
-    val toastText: String = ""
+    val toastText: String = "",
+    val pageStae: PageState = PageState.Loading
 )

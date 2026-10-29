@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
+import com.samuelsumbane.deboutin.presentation.debitspage.PageState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,7 @@ class MainPageViewModel(private val repo: DebitRepository) : ViewModel() {
             val debits = repo.getDebits().first()
             getTotalToPay(debits)
             getTotalToBePaid(debits)
+            updateState { it.copy(pageState = PageState.Data) }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.samuelsumbane.deboutin.presentation.settings
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,11 +74,17 @@ fun SettingsPage() {
         "fr" to stringResource(R.string.fr)
     )
 
-    var themeName = when (settingsUiState.theme) {
+    val themeName = when (settingsUiState.theme) {
         AppMode.LIGHT.value -> lightString
         AppMode.DARK.value -> darkString
         else -> systemString
     }
+
+    val idiom = AppCompatDelegate
+        .getApplicationLocales()
+        .get(0)
+        ?.toLanguageTag()
+        ?: "en"
 
     val pageTitle = stringResource(R.string.settings)
 
@@ -114,7 +121,7 @@ fun SettingsPage() {
                         items(1) {
                             ConfigItem(
                                 title = stringResource(R.string.mode),
-                                description = stringResource(R.string.mode_description)
+                                description = ""
                             ) {
                                 SelectBox(
                                     selectedOption = themeName,
@@ -128,25 +135,27 @@ fun SettingsPage() {
 
                             ConfigItem(
                                 title = stringResource(R.string.language),
-                                description = stringResource(R.string.language_description)
+                                description = ""
                             ) {
                                 SelectBox(
-                                    selectedOption = localesAndLanguages[settingsUiState.idiom] ?: stringResource(R.string.en),
+                                    selectedOption = localesAndLanguages[idiom] ?: stringResource(R.string.en),
                                     optionList = listOf(
                                         stringResource(R.string.en),
                                         stringResource(R.string.es),
                                         stringResource(R.string.fr),
                                         stringResource(R.string.pt)
                                     )
-                                ) {
-                                    settingsViewModel.onEvent(SettingsUiEvents.OnUpdateIdiom(it))
+                                ) { returnedLocale ->
+                                    val newLocale = localesAndLanguages.entries
+                                        .first { it.value == returnedLocale }.key
+                                    settingsViewModel.onEvent(SettingsUiEvents.OnUpdateIdiom(newLocale))
                                 }
                             }
                             AppHorizontalDivider()
 
                             ConfigItem(
                                 title = stringResource(R.string.currency),
-                                description = stringResource(R.string.currency_description)
+                                description = ""
                             ) {
                                 SelectBox(
                                     selectedOption = settingsUiState.currency,

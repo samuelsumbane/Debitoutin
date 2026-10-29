@@ -1,6 +1,5 @@
 package com.samuelsumbane.deboutin.presentation.debitspage
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,6 +56,7 @@ import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
 import com.samuelsumbane.deboutin.ui.composables.DebitItem
 import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
 import com.samuelsumbane.deboutin.ui.composables.ErrorText
+import com.samuelsumbane.deboutin.ui.composables.Loading
 import com.samuelsumbane.deboutin.ui.composables.Modal
 import com.samuelsumbane.deboutin.ui.composables.NavigationBar
 import com.samuelsumbane.deboutin.ui.composables.SearchInput
@@ -85,7 +87,7 @@ fun DebitsPage() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar("Debits")
+            NavigationBar(stringResource(R.string.debits))
         },
         floatingActionButton = {
             FloatingActionButton(
@@ -96,7 +98,12 @@ fun DebitsPage() {
                 contentColor = Color.White,
                 shape = minCutShape,
 
-            ) { Text("Add") }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.add),
+                    contentDescription = "add debit"
+                )
+            }
         }
     ) { innerPadding ->
 
@@ -123,62 +130,83 @@ fun DebitsPage() {
                     SearchInput(
                         value = textInputValue,
                         onValueChange = { textInputValue = it },
-                        placeholder = "Search ${if (selectedTabIndex == 0) "in" else "out" } debits",
+                        placeholder = stringResource(R.string.search_debit),
                         modifier = Modifier
                             .fillMaxWidth(0.85f)
                             .height(45.dp)
                     )
                 }
 
-                TabRow(
-                    selectedTabIndex = selectedTabIndex,
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .fillMaxWidth()
-                        .background(Color.Red)
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        Tab(
-                            text = {
-                                Text(
-                                    text = tab,
-                                    fontWeight = if (selectedTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (selectedTabIndex == index) Color.White else primaryColor
+                when(debitsUiState.pageStae) {
+                    PageState.Data -> {
+                        TabRow(
+                            selectedTabIndex = selectedTabIndex,
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .fillMaxWidth()
+                                .background(Color.Red)
+                        ) {
+                            tabs.forEachIndexed { index, tab ->
+                                Tab(
+                                    text = {
+                                        Text(
+                                            text = tab,
+                                            fontWeight = if (selectedTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (selectedTabIndex == index) Color.White else primaryColor
+                                        )
+                                    },
+                                    selected = selectedTabIndex == index,
+                                    onClick = {
+                                        selectedTabIndex = index
+                                    },
+                                    modifier = Modifier
+                                        .background(
+                                            color = if (selectedTabIndex == index) MaterialTheme.colorScheme.secondary else Color.Transparent,
+                                            shape = normalOneCutShape
+                                        ),
+                                )
+                            }
+                        }
+
+                        AnimatedContent(
+                            targetState = selectedTabIndex,
+                            transitionSpec = {
+                                slideIntoContainer(
+                                    animationSpec = tween(400, easing = EaseIn), towards = Up
+                                ).togetherWith(
+                                    slideOutOfContainer(
+                                        animationSpec = tween(450, easing = EaseOut), towards = Down
+                                    )
                                 )
                             },
-                            selected = selectedTabIndex == index,
-                            onClick = {
-                                selectedTabIndex = index
-                            },
-                            modifier = Modifier
-                                .background(
-                                    color = if (selectedTabIndex == index) MaterialTheme.colorScheme.secondary else Color.Transparent,
-                                    shape = normalOneCutShape
-                                ),
-                        )
-                    }
-                }
+                        ) { selectedTabIndex ->
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                when (selectedTabIndex) {
+                                    0 -> TabContent(
+                                        DebitType.In,
+                                        foundDebitsList,
+                                        debitsViewModel,
+                                        debitsUiState,
+                                        debitsList,
+                                        settingUiState
+                                    )
 
-                AnimatedContent(
-                    targetState = selectedTabIndex,
-                    transitionSpec = {
-                        slideIntoContainer(
-                            animationSpec = tween(400, easing = EaseIn), towards = Up
-                        ).togetherWith(
-                            slideOutOfContainer(
-                                animationSpec = tween(450, easing = EaseOut), towards = Down
-                            )
-                        )
-                    },
-                ) { selectedTabIndex ->
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        when (selectedTabIndex) {
-                            0 -> TabContent(DebitType.In, foundDebitsList, debitsViewModel, debitsUiState, debitsList, settingUiState)
-                            1 -> TabContent(DebitType.Out, foundDebitsList, debitsViewModel, debitsUiState, debitsList, settingUiState)
+                                    1 -> TabContent(
+                                        DebitType.Out,
+                                        foundDebitsList,
+                                        debitsViewModel,
+                                        debitsUiState,
+                                        debitsList,
+                                        settingUiState
+                                    )
+                                }
+                            }
                         }
                     }
+
+                    PageState.Loading -> Loading()
                 }
             }
         }
@@ -206,7 +234,7 @@ fun TabContent(
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "No debit found",
+                text = stringResource(R.string.no_debit_found),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
