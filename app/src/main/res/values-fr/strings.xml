@@ -14,7 +14,7 @@
     <string name="of">sur</string>
     <string name="home">Accueil</string>
     <string name="debits">Dettes</string>
-    <string name="in">À recevoir</string>
+    <string name="In">À recevoir</string>
     <string name="out">À payer</string>
     <string name="in_debits">Dettes à recevoir</string>
     <string name="out_debits">Dettes à payer</string>
@@ -24,7 +24,7 @@
     <string name="person_name">Nom de la personne</string>
     <string name="amount">Montant</string>
     <string name="phone_number">Numéro de téléphone (facultatif)</string>
-    <string name="description">Description (facultative)</string>
+    <string name="description_option">Description (facultative)</string>
     <string name="add_in_debit">Ajouter une dette à recevoir</string>
     <string name="pay">Payer</string>
     <string name="delete">Supprimer</string>

@@ -16,8 +16,8 @@ class DebitRepositoryImpl(
         dao.insert(debit)
     }
 
-    override suspend fun changePaidAmount(id: Int, paidAmount: Double) {
-        dao.update(id, paidAmount, modifiedAt = System.currentTimeMillis())
+    override suspend fun changePaidAmount(id: Int, paidAmount: Double, remainingAmount: Double) {
+        dao.update(id, paidAmount, remainingAmount = remainingAmount,  modifiedAt = System.currentTimeMillis())
     }
 
     override suspend fun deleteDebit(debit: Debit) {

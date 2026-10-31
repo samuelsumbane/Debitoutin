@@ -15,7 +15,7 @@
     <string name="of">of</string>
     <string name="home">Home</string>
     <string name="debits">Debits</string>
-    <string name="in">In</string>
+    <string name="In">In</string>
     <string name="out">Out</string>
     <string name="in_debits">In debits</string>
     <string name="out_debits">Out debits</string>
@@ -25,7 +25,7 @@
     <string name="person_name">Person name</string>
     <string name="amount">Amount</string>
     <string name="phone_number">Phone number (optional)</string>
-    <string name="description">Description (optinal)</string>
+    <string name="description_option">Description (optinal)</string>
     <string name="add_in_debit">Add in debit</string>
     <string name="pay">Pay</string>
     <string name="delete">Delete</string>
@@ -39,4 +39,6 @@
     <string name="passed_time">Passed time</string>
     <string name="modified_at">Modified at</string>
     <string name="no_debit_found">No debit found</string>
+    <string name="amount_to_be_paid">Amount to be paid</string>
+    <string name="description">Description</string>
 </resources>

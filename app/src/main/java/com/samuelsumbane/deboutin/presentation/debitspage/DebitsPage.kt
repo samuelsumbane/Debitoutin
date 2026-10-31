@@ -97,7 +97,6 @@ fun DebitsPage() {
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
                 shape = minCutShape,
-
             ) {
                 Icon(
                     painter = painterResource(R.drawable.add),

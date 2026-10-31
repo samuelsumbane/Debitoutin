@@ -6,6 +6,6 @@ import kotlinx.coroutines.flow.Flow
 interface DebitRepository {
     fun getDebits(): Flow<List<Debit>>
     suspend fun addDebit(debit: Debit)
-    suspend fun changePaidAmount(id: Int, painAmount: Double)
+    suspend fun changePaidAmount(id: Int, painAmount: Double, remainingAmount: Double)
     suspend fun deleteDebit(debit: Debit)
 }

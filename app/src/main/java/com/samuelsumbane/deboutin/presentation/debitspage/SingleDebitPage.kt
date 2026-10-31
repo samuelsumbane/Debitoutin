@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
 import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
+import com.samuelsumbane.deboutin.ui.composables.Loading
 import com.samuelsumbane.deboutin.ui.composables.Modal
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -79,6 +81,10 @@ fun SingleDebitPage(
     val coroutine = rememberCoroutineScope()
     val context = LocalContext.current
 
+    LaunchedEffect(Unit) {
+        debitViewModel.setSingleDebit(debit)
+    }
+
     Scaffold (
         topBar = {
             TopAppBar(
@@ -93,155 +99,177 @@ fun SingleDebitPage(
             )
         },
     )  { innerPadding ->
-        AppContainer(modifier = Modifier.padding(innerPadding)) {
-            Column(
-                modifier = Modifier
-                    .padding(20.dp)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background.copy(0.2f), shape = bigCutShape)
-                    .align(Alignment.Center)
-                    .border(
-                        width = 1.dp,
-                        color = if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
-                        shape = bigCutShape
-                    )
-            ) {
-                Text(
-                    text = debit.personName,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp,
+        singleDebitUiState.actualDebit?.let { actualDebit ->
+            AppContainer(modifier = Modifier.padding(innerPadding)) {
+                Column(
                     modifier = Modifier
-                        .padding(25.dp, 13.dp)
-                )
-                val createdAt = convertLongToDateTimeString(debit.createdAt)
-                val modifiedAt = convertLongToDateTimeString(debit.modifiedAt)
+                        .padding(20.dp)
+                        .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.background.copy(0.2f),
+                            shape = bigCutShape
+                        )
+                        .align(Alignment.Center)
+                        .border(
+                            width = 1.dp,
+                            color = if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
+                            shape = bigCutShape
+                        )
+                ) {
+                    Text(
+                        text = debit.personName,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp,
+                        modifier = Modifier
+                            .padding(25.dp, 13.dp)
+                    )
+                    val createdAt = convertLongToDateTimeString(debit.createdAt)
+                    val modifiedAt = convertLongToDateTimeString(actualDebit.modifiedAt)
 
-                val passedTimeInDuration = (System.currentTimeMillis() - debit.createdAt).milliseconds
-                val passedTime =
-                    when(passedTimeInDuration.inWholeHours.toInt()) {
-                        0 -> "${passedTimeInDuration.inWholeMinutes % 60 }Min"
-                        in 1..24 -> "${passedTimeInDuration.inWholeHours}H ${passedTimeInDuration.inWholeMinutes % 60}Min"
-                        else -> "${passedTimeInDuration.inWholeDays} ${stringResource(R.string.days)}"
+                    val passedTimeInDuration =
+                        (System.currentTimeMillis() - debit.createdAt).milliseconds
+                    val passedTime =
+                        when (passedTimeInDuration.inWholeHours.toInt()) {
+                            0 -> "${passedTimeInDuration.inWholeMinutes % 60}Min"
+                            in 1..24 -> "${passedTimeInDuration.inWholeHours}H ${passedTimeInDuration.inWholeMinutes % 60}Min"
+                            else -> "${passedTimeInDuration.inWholeDays} ${stringResource(R.string.days)}"
+                        }
+
+                    val debitTypeName = when (debit.type) {
+                        DebitType.In -> stringResource(R.string.In)
+                        DebitType.Out -> stringResource(R.string.out)
                     }
 
-                listOf(
-                    stringResource(R.string.type),
-                    stringResource(R.string.amount),
-                    stringResource(R.string.paid_amount),
-                    stringResource(R.string.remaining_amount),
-                    stringResource(R.string.description),
-                    stringResource(R.string.phone),
-                    stringResource(R.string.created_at),
-                    stringResource(R.string.passed_time),
-                    stringResource(R.string.modified_at)
-                )
-                    .zip(
-                        listOf(
-                            debit.type, "${debit.amount.moneyFormat()} ${settingsUiState.currency}", "${debit.paidAmount.moneyFormat()} ${settingsUiState.currency}", "${debit.remainingAmount.moneyFormat()} ${settingsUiState.currency}", debit.description, debit.phoneNumber, createdAt, passedTime, modifiedAt
-                        )
+                    listOf(
+                        stringResource(R.string.type),
+                        stringResource(R.string.amount),
+                        stringResource(R.string.paid_amount),
+                        stringResource(R.string.remaining_amount),
+                        stringResource(R.string.description),
+                        stringResource(R.string.phone),
+                        stringResource(R.string.created_at),
+                        stringResource(R.string.passed_time),
+                        stringResource(R.string.modified_at)
                     )
-                    .forEachIndexed { index, pair ->
-                        Row(
-                            modifier = Modifier
-                                .padding(15.dp, 8.dp)
-                                .fillMaxWidth()
-                                .padding(4.dp, 0.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(text = pair.first, modifier = Modifier.padding(end = 20.dp))
-                            Text(
-                                text = pair.second.toString(),
-                                fontWeight = if (pair.first == "Name") FontWeight.Bold else FontWeight.Normal,
-                                textAlign = TextAlign.Justify,
-                                textDecoration = if (index == 5) TextDecoration.Underline else TextDecoration.None,
+                        .zip(
+                            listOf(
+                                debitTypeName,
+                                "${actualDebit.amount.moneyFormat()} ${settingsUiState.currency}",
+                                "${actualDebit.paidAmount.moneyFormat()} ${settingsUiState.currency}",
+                                "${actualDebit.remainingAmount.moneyFormat()} ${settingsUiState.currency}",
+                                debit.description,
+                                debit.phoneNumber,
+                                createdAt,
+                                passedTime,
+                                modifiedAt
+                            )
+                        )
+                        .forEachIndexed { index, pair ->
+                            Row(
                                 modifier = Modifier
-                                    .clickable {
-                                        if (index == 5) {
-                                            context.dialNumber(pair.second.toString())
+                                    .padding(15.dp, 8.dp)
+                                    .fillMaxWidth()
+                                    .padding(4.dp, 0.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(text = pair.first, modifier = Modifier.padding(end = 20.dp))
+                                Text(
+                                    text = pair.second.toString(),
+                                    fontWeight = if (pair.first == "Name") FontWeight.Bold else FontWeight.Normal,
+                                    textAlign = TextAlign.Justify,
+                                    textDecoration = if (index == 5) TextDecoration.Underline else TextDecoration.None,
+                                    modifier = Modifier
+                                        .clickable {
+                                            if (index == 5) {
+                                                context.dialNumber(pair.second.toString())
+                                            }
+                                        }
+                                )
+                            }
+                        }
+                    HorizontalDivider(thickness = 1.dp, modifier = Modifier.padding(top = 20.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppButton(text = stringResource(R.string.pay)) {
+                            coroutine.launch {
+                                debitViewModel.changeSingleDebitModalVisibility(true)
+                            }
+                        }
+
+                        AppButton(text = stringResource(R.string.delete), danger = true) {
+                            debitViewModel.onEvent(DebitUiEvents.OnDeleteDebit(debit))
+                            navigator.pop()
+                        }
+                    }
+                }
+
+
+                if (singleDebitUiState.showModalInSingleDebit) {
+                    Modal(
+                        title = stringResource(R.string.pay_debit),
+                        onDismiss = {
+                            debitViewModel.changeSingleDebitModalVisibility(false)
+                        }
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(5.dp)
+                        ) {
+                            FormText(text = "${stringResource(R.string.remaining_amount)} ${debit.remainingAmount}")
+
+                            DoubleInputField(
+                                label = stringResource(R.string.amount_to_pay),
+                                value = toPayAmount,
+                                onValueChange = { newValue ->
+                                    toPayAmount = newValue
+                                },
+                                modifier = Modifier
+                                    .padding(10.dp)
+                                    .fillMaxWidth()
+                            )
+
+                            if (singleDebitUiState.remainingAmountError.isNotBlank()) {
+                                Text(
+                                    text = singleDebitUiState.remainingAmountError,
+                                    color = Color.Red,
+                                    modifier = Modifier
+                                        .padding(0.dp, 10.dp)
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .padding(top = 20.dp, bottom = 5.dp)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceAround,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AppOutlinedButton(text = stringResource(R.string.cancel)) {
+                                    coroutine.launch {
+                                        toPayAmount = 0.0
+                                        debitViewModel.changeSingleDebitModalVisibility(false)
+                                    }
+                                }
+                                AppButton(text = stringResource(R.string.pay)) {
+                                    toPayAmount?.let { amountToPay ->
+                                        if (amountToPay > 0.0) {
+                                            debitViewModel.onEvent(
+                                                DebitUiEvents.OnPayDebit(debit, amountToPay)
+                                            )
                                         }
                                     }
-                            )
-                        }
-                    }
-                HorizontalDivider(thickness = 1.dp, modifier = Modifier.padding(top = 20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppButton(text = stringResource(R.string.pay)) {
-                        coroutine.launch {
-                            debitViewModel.changeSingleDebitModalVisibility(true)
-                        }
-                    }
-
-                    AppButton(text = stringResource(R.string.delete), danger = true) {
-                        debitViewModel.onEvent(DebitUiEvents.OnDeleteDebit(debit))
-                        navigator.pop() }
-                }
-            }
-
-
-            if (singleDebitUiState.showModalInSingleDebit) {
-                Modal(
-                    title = stringResource(R.string.pay_debit),
-                    onDismiss = {
-                        debitViewModel.changeSingleDebitModalVisibility(false)
-                    }
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(5.dp)
-                    ) {
-                        FormText(text = "${stringResource(R.string.remaining_amount)} ${debit.remainingAmount}")
-
-                        DoubleInputField(
-                            label = stringResource(R.string.amount_to_pay),
-                            value = toPayAmount,
-                            onValueChange = { newValue ->
-                                toPayAmount = newValue
-                            },
-                            modifier = Modifier
-                                .padding(10.dp)
-                                .fillMaxWidth()
-                        )
-
-                        if (singleDebitUiState.remainingAmountError.isNotBlank()) {
-                            Text(
-                                text = singleDebitUiState.remainingAmountError,
-                                color = Color.Red,
-                                modifier = Modifier
-                                    .padding(0.dp, 10.dp)
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .padding(top = 20.dp)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceAround,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AppOutlinedButton(text = stringResource(R.string.cancel)) {
-                                coroutine.launch {
-                                    toPayAmount = 0.0
-                                    debitViewModel.changeSingleDebitModalVisibility(false)
-                                }
-                            }
-                            AppButton(text = stringResource(R.string.pay)) {
-                                toPayAmount?.let { amountToPay ->
-                                    if (amountToPay > 0.0) {
-                                        debitViewModel.onEvent(
-                                            DebitUiEvents.OnPayDebit(debit, amountToPay)
-                                        )
-                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        } ?: run {
+            Loading()
         }
     }
 }

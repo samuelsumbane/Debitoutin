@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
+import com.samuelsumbane.deboutin.ui.composables.toastAlert
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,7 +54,21 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 updateState { it.copy(remainingAmountError = "Please enter an amount") }
                 return@launch
             }
-            repo.changePaidAmount(debit.id, amount)
+
+            repo.changePaidAmount(debit.id, amount, remainingAmount = debit.amount - amount)
+            changeSingleDebitModalVisibility(false)
+
+            debitsUiState.value.actualDebit?.let { debit ->
+                setSingleDebit(
+                    debit.copy(
+                        paidAmount = amount,
+                        remainingAmount = debit.amount - amount,
+                        modifiedAt = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            setToastText("Pagamento recebido")
         }
     }
 
@@ -115,6 +130,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             )
 
             changeModalVisibility(false)
+
             setToastText("Debit added successfully")
         }
     }
@@ -139,5 +155,11 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
     fun setToastText(text: String) {
         updateState { it.copy(toastText = text) }
+    }
+
+    fun setSingleDebit(debit: Debit) {
+        updateState {
+            it.copy(actualDebit = debit)
+        }
     }
 }
