@@ -38,4 +38,8 @@
     <string name="passed_time">Tiempo transcurrido</string>
     <string name="modified_at">Modificado el</string>
     <string name="no_debit_found">No se encontraron deudas</string>
+    <string name="amount_to_be_paid">Importe a pagar</string>
+    <string name="description">Descripción</string>
+    <string name="phone_number_optional">Número de teléfono (opcional)</string>
+    <string name="add_out_debit">Añadir deuda por pagar</string>
 </resources>

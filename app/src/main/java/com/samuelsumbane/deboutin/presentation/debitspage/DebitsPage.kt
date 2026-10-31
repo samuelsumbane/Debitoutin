@@ -33,7 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,7 +80,7 @@ class DebitPageScreen() : Screen {
 fun DebitsPage() {
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("In debits", "Out debits")
+    val tabs = listOf(stringResource(R.string.in_debits), stringResource(R.string.out_debits))
     val primaryColor = MaterialTheme.colorScheme.primary
     val debitsViewModel = koinViewModel<DebitViewModel>()
     val debitsUiState by debitsViewModel.debitsUiState.collectAsStateWithLifecycle()
@@ -143,7 +146,6 @@ fun DebitsPage() {
                             modifier = Modifier
                                 .padding(10.dp)
                                 .fillMaxWidth()
-                                .background(Color.Red)
                         ) {
                             tabs.forEachIndexed { index, tab ->
                                 Tab(
@@ -204,7 +206,6 @@ fun DebitsPage() {
                             }
                         }
                     }
-
                     PageState.Loading -> Loading()
                 }
             }
@@ -242,7 +243,7 @@ fun TabContent(
         LazyColumn(
             modifier = Modifier
                 .padding(top = 30.dp)
-                .fillMaxHeight(1f)
+                .fillMaxHeight(0.90f)
         ) {
             items(foundDebitsList) { debit ->
                 DebitItem(debit.personName, debit.type, debit.amount) {
@@ -253,20 +254,20 @@ fun TabContent(
         Row(
            modifier = Modifier
                .fillMaxWidth()
-               .height(50.dp)
-               .padding(10.dp)
+               .padding(10.dp),
+            horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "$foundDebitsList.size ${stringResource(R.string.of)} $debitList.size",
+                text = "${foundDebitsList.size} ${stringResource(R.string.of)} ${debitList.size}",
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 12.sp
+                fontSize = 12.sp,
             )
         }
     }
 
     if (debitsUiState.showModal) {
         Modal(
-            title = "Add ${debitType.debitName} debit",
+            title = if (debitType == DebitType.In) "${stringResource(R.string.add_in_debit)}" else "${stringResource(R.string.add_out_debit)}",
             onDismiss = { debitViewModel.changeModalVisibility(false) }
         ) {
             Column(
@@ -277,25 +278,25 @@ fun TabContent(
             ) {
 
                 TextInput(
-                    label = "Person name",
+                    label = stringResource(R.string.person_name),
                     value = debitsUiState.personName
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
                 ErrorText(debitsUiState.personNameError)
 
                 DoubleInputField(
-                    label = "Amount",
+                    label = stringResource(R.string.amount),
                     value = debitsUiState.debitAmount
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
                 ErrorText(debitsUiState.amountError)
 
                 TextInput(
-                    label = "Phone number (Optional)",
+                    label = stringResource(R.string.phone_number_optional),
                     value = debitsUiState.phoneNumber,
                     keyboardType = KeyboardType.Phone
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(phoneNumber = it)) }
 
                 TextInput(
-                    label = "Description (Optional)",
+                    label = stringResource(R.string.description_option),
                     value = debitsUiState.description,
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(description = it)) }
                 Text(
@@ -313,11 +314,11 @@ fun TabContent(
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppOutlinedButton(text = "Cancel") {
+                    AppOutlinedButton(text = stringResource(R.string.cancel)) {
                         debitViewModel.changeModalVisibility(false)
                     }
 
-                    AppButton(text = "Add") {
+                    AppButton(text = stringResource(R.string.add)) {
                         debitViewModel.onEvent(DebitUiEvents.OnAddDebit)
                     }
                 }
