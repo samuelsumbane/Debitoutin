@@ -26,6 +26,9 @@ class SettingsViewModel(
         }
     }
 
+    fun reset() {
+        _settingState.value = SettingUiState()
+    }
     fun onEvent(event: SettingsUiEvents) {
         when (event) {
             is SettingsUiEvents.OnUpdateTheme -> saveTheme(event.newTheme)
@@ -37,6 +40,7 @@ class SettingsViewModel(
     suspend fun loadSettings() {
         val savedCurrency = settingRepo.getCurrency()
 
+        println("currency: it is $savedCurrency")
         updateState {
             it.copy(
                 currency = savedCurrency

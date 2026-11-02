@@ -45,6 +45,7 @@ fun HomePage() {
         val settingUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
 
         LaunchedEffect(Unit) {
+            settingViewModel.loadSettings()
             mainViewModel.getDebits()
         }
 

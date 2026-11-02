@@ -18,6 +18,7 @@ import com.samuelsumbane.deboutin.ui.minCutShape
 fun AppButton(
     text: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     danger: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -27,6 +28,7 @@ fun AppButton(
             containerColor = if (danger) Color.Red else MaterialTheme.colorScheme.primary,
         ),
         shape = minCutShape,
+        enabled = enabled,
         modifier = modifier
             .padding(0.dp, 15.dp)
     ) {

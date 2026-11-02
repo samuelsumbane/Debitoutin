@@ -26,6 +26,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -79,7 +80,6 @@ class DebitPageScreen() : Screen {
 @Composable
 fun DebitsPage() {
 
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(stringResource(R.string.in_debits), stringResource(R.string.out_debits))
     val primaryColor = MaterialTheme.colorScheme.primary
     val debitsViewModel = koinViewModel<DebitViewModel>()
@@ -87,6 +87,9 @@ fun DebitsPage() {
     val settingViewModel = org.koin.compose.viewmodel.koinViewModel<SettingsViewModel>()
     val settingUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) {
+        settingViewModel.loadSettings()
+    }
 
     Scaffold(
         bottomBar = {
@@ -97,20 +100,21 @@ fun DebitsPage() {
                 onClick = {
                     debitsViewModel.changeModalVisibility(true)
                 },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.secondary.copy(0.5f),
                 contentColor = Color.White,
                 shape = minCutShape,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.add),
-                    contentDescription = "add debit"
+                    contentDescription = "add debit",
+                    tint = MaterialTheme.colorScheme.onBackground
                 )
             }
         }
     ) { innerPadding ->
 
         var textInputValue by remember { mutableStateOf("") }
-        val debitsList = if (selectedTabIndex == 0) debitsUiState.inDebits else debitsUiState.outDebits
+        val debitsList = if (debitsUiState.selectedTabIndex == 0) debitsUiState.inDebits else debitsUiState.outDebits
 
         val foundDebitsList = remember(debitsList, textInputValue) {
             if (textInputValue.isBlank()) debitsList
@@ -142,7 +146,8 @@ fun DebitsPage() {
                 when(debitsUiState.pageStae) {
                     PageState.Data -> {
                         TabRow(
-                            selectedTabIndex = selectedTabIndex,
+                            selectedTabIndex = debitsUiState.selectedTabIndex,
+                            indicator = { Column(modifier = Modifier.height(10.dp)) { } },
                             modifier = Modifier
                                 .padding(10.dp)
                                 .fillMaxWidth()
@@ -152,17 +157,26 @@ fun DebitsPage() {
                                     text = {
                                         Text(
                                             text = tab,
-                                            fontWeight = if (selectedTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
-                                            color = if (selectedTabIndex == index) Color.White else primaryColor
+                                            fontWeight = if (debitsUiState.selectedTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (debitsUiState.selectedTabIndex == index) {
+                                                Color.White
+                                            } else {
+                                                if (debitsUiState.selectedTabIndex == 0) primaryColor
+                                                else Color.Red
+                                            }
                                         )
                                     },
-                                    selected = selectedTabIndex == index,
+                                    selected = debitsUiState.selectedTabIndex == index,
                                     onClick = {
-                                        selectedTabIndex = index
+                                        debitsViewModel.changeContentTab(index)
                                     },
                                     modifier = Modifier
                                         .background(
-                                            color = if (selectedTabIndex == index) MaterialTheme.colorScheme.secondary else Color.Transparent,
+                                            color =
+                                                if (debitsUiState.selectedTabIndex == index) {
+                                                    if (debitsUiState.selectedTabIndex == 0) MaterialTheme.colorScheme.primary
+                                                    else Color.Red
+                                                } else Color.Transparent,
                                             shape = normalOneCutShape
                                         ),
                                 )
@@ -170,7 +184,7 @@ fun DebitsPage() {
                         }
 
                         AnimatedContent(
-                            targetState = selectedTabIndex,
+                            targetState = debitsUiState.selectedTabIndex,
                             transitionSpec = {
                                 slideIntoContainer(
                                     animationSpec = tween(400, easing = EaseIn), towards = Up
@@ -246,7 +260,11 @@ fun TabContent(
                 .fillMaxHeight(0.90f)
         ) {
             items(foundDebitsList) { debit ->
-                DebitItem(debit.personName, debit.type, debit.amount) {
+                DebitItem(
+                    debit.personName, debit.type,
+                    debit.amount,
+                    paymentComplete = debit.paidAmount >= debit.amount
+                ) {
                     navigator.push(SingleDebitScreen(debit, debitViewModel, settingUiState))
                 }
             }
@@ -267,7 +285,7 @@ fun TabContent(
 
     if (debitsUiState.showModal) {
         Modal(
-            title = if (debitType == DebitType.In) "${stringResource(R.string.add_in_debit)}" else "${stringResource(R.string.add_out_debit)}",
+            title = if (debitType == DebitType.In) stringResource(R.string.add_in_debit) else stringResource(R.string.add_out_debit),
             onDismiss = { debitViewModel.changeModalVisibility(false) }
         ) {
             Column(
@@ -327,7 +345,7 @@ fun TabContent(
     }
 
     if (debitsUiState.toastText.isNotBlank()) {
-        toastAlert(context, "Debit added successful")
+        toastAlert(context, debitsUiState.toastText)
         debitViewModel.setToastText("")
     }
 

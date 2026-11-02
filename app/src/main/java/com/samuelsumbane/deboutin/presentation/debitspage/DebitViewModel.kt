@@ -55,14 +55,14 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 return@launch
             }
 
-            repo.changePaidAmount(debit.id, amount, remainingAmount = debit.amount - amount)
+            repo.changePaidAmount(debit.id, amount + debit.paidAmount, remainingAmount = debit.remainingAmount - amount)
             changeSingleDebitModalVisibility(false)
 
             debitsUiState.value.actualDebit?.let { debit ->
                 setSingleDebit(
                     debit.copy(
-                        paidAmount = amount,
-                        remainingAmount = debit.amount - amount,
+                        paidAmount = amount + debit.paidAmount,
+                        remainingAmount = debit.remainingAmount - amount,
                         modifiedAt = System.currentTimeMillis()
                     )
                 )
@@ -76,6 +76,10 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         viewModelScope.launch {
             repo.deleteDebit(debit)
         }
+    }
+
+    fun changeContentTab(newIndex: Int) {
+        updateState { it.copy(selectedTabIndex = newIndex) }
     }
 
     private fun fillForm(

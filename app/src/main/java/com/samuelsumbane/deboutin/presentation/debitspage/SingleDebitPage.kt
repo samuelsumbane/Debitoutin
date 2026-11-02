@@ -50,8 +50,11 @@ import com.samuelsumbane.deboutin.ui.composables.AppButton
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppOutlinedButton
 import com.samuelsumbane.deboutin.ui.composables.DoubleInputField
+import com.samuelsumbane.deboutin.ui.composables.ErrorText
 import com.samuelsumbane.deboutin.ui.composables.Loading
 import com.samuelsumbane.deboutin.ui.composables.Modal
+import com.samuelsumbane.deboutin.ui.composables.toastAlert
+import com.samuelsumbane.deboutin.ui.theme.softGreen
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -112,7 +115,8 @@ fun SingleDebitPage(
                         .align(Alignment.Center)
                         .border(
                             width = 1.dp,
-                            color = if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
+                            color = if (actualDebit.paidAmount >= actualDebit.amount) softGreen
+                                else if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
                             shape = bigCutShape
                         )
                 ) {
@@ -193,7 +197,10 @@ fun SingleDebitPage(
                         horizontalArrangement = Arrangement.SpaceAround,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AppButton(text = stringResource(R.string.pay)) {
+                        AppButton(
+                            text = stringResource(R.string.pay),
+                            enabled = debit.paidAmount < debit.amount
+                        ) {
                             coroutine.launch {
                                 debitViewModel.changeSingleDebitModalVisibility(true)
                             }
@@ -219,7 +226,7 @@ fun SingleDebitPage(
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(5.dp)
                         ) {
-                            FormText(text = "${stringResource(R.string.remaining_amount)} ${debit.remainingAmount}")
+                            FormText(text = "${stringResource(R.string.remaining_amount)} ${actualDebit.remainingAmount}")
 
                             DoubleInputField(
                                 label = stringResource(R.string.amount_to_pay),
@@ -233,17 +240,12 @@ fun SingleDebitPage(
                             )
 
                             if (singleDebitUiState.remainingAmountError.isNotBlank()) {
-                                Text(
-                                    text = singleDebitUiState.remainingAmountError,
-                                    color = Color.Red,
-                                    modifier = Modifier
-                                        .padding(0.dp, 10.dp)
-                                )
+                                ErrorText(singleDebitUiState.remainingAmountError)
                             }
 
                             Row(
                                 modifier = Modifier
-                                    .padding(top = 20.dp, bottom = 5.dp)
+                                    .padding(top = 20.dp, bottom = 8.dp)
                                     .fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceAround,
                                 verticalAlignment = Alignment.CenterVertically
@@ -254,12 +256,16 @@ fun SingleDebitPage(
                                         debitViewModel.changeSingleDebitModalVisibility(false)
                                     }
                                 }
-                                AppButton(text = stringResource(R.string.pay)) {
+                                AppButton(
+                                    text = stringResource(R.string.pay),
+                                    enabled = actualDebit.amount != actualDebit.paidAmount
+                                ) {
                                     toPayAmount?.let { amountToPay ->
                                         if (amountToPay > 0.0) {
                                             debitViewModel.onEvent(
                                                 DebitUiEvents.OnPayDebit(debit, amountToPay)
                                             )
+                                            toPayAmount = 0.0
                                         }
                                     }
                                 }
@@ -268,6 +274,12 @@ fun SingleDebitPage(
                     }
                 }
             }
+
+            if (singleDebitUiState.toastText.isNotBlank()) {
+                toastAlert(context, singleDebitUiState.toastText)
+                debitViewModel.setToastText("")
+            }
+
         } ?: run {
             Loading()
         }

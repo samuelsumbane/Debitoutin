@@ -29,6 +29,7 @@ fun DebitItem(
     name: String,
     debitType: DebitType,
     amount: Double,
+    paymentComplete: Boolean = false,
     onClick: () -> Unit
 ) {
   Row(
@@ -39,7 +40,9 @@ fun DebitItem(
           .background(MaterialTheme.colorScheme.background.copy(alpha = 0.2f), normalCutShape)
           .border(
               1.dp,
-              color = if (debitType == DebitType.In) MaterialTheme.colorScheme.primary else Color.Red,
+              color = if (paymentComplete) Color(0xFF4CAF50)
+              else
+                  if (debitType == DebitType.In) MaterialTheme.colorScheme.primary else Color.Red,
               shape = normalCutShape
           )
           .clickable { onClick() }
