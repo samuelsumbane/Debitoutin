@@ -8,7 +8,7 @@ data class DebitsUiState(
     val allDebits: List<Debit> = emptyList(),
     val inDebits: List<Debit> = emptyList(),
     val outDebits: List<Debit> = emptyList(),
-    val remainingAmountError: Int? = 0,
+    val remainingAmountError: Int? = null,
     val debitType: DebitType = DebitType.In,
     val selectedTabIndex: Int = 0,
     val personName: String = "",

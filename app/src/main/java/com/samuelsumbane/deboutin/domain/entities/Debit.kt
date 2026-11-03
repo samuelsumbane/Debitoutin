@@ -9,7 +9,7 @@ data class Debit(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val type: DebitType,
-    val personName: String,
+    val debtor: String,
     val phoneNumber: String,
     val amount: Double,
     val paidAmount: Double,

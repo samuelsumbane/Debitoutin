@@ -122,7 +122,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             repo.addDebit(
                 Debit(
                     type = debitsUiState.value.debitType,
-                    personName = debitsUiState.value.personName,
+                    debtor = debitsUiState.value.personName,
                     phoneNumber = debitsUiState.value.phoneNumber,
                     amount = debitsUiState.value.debitAmount,
                     paidAmount = 0.0,

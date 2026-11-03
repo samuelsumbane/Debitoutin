@@ -22,7 +22,7 @@
     <string name="search_debit">Search debit</string>
     <string name="cancel">Cancel</string>
     <string name="add">Add</string>
-    <string name="person_name">Person name</string>
+    <string name="debtor">Debtor</string>
     <string name="amount">Amount</string>
     <string name="phone_number">Phone number (optional)</string>
     <string name="description_option">Description (optinal)</string>
@@ -48,4 +48,6 @@
     <string name="enter_amount_error">Please, enter amout</string>
     <string name="pay_debt_amount">The amount must be less than the remaining amount</string>
     <string name="person_name_empty_error">Person name must not be empty</string>
+    <string name="receive">Receive</string>
+    <string name="debt_repayment">Debt repayment</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="search_debit">Rechercher une dette</string>
     <string name="cancel">Annuler</string>
     <string name="add">Ajouter</string>
-    <string name="person_name">Nom de la personne</string>
+    <string name="debtor">Débiteur</string>
     <string name="amount">Montant</string>
     <string name="phone_number">Numéro de téléphone (facultatif)</string>
     <string name="description_option">Description (facultative)</string>
@@ -47,4 +47,6 @@
     <string name="enter_amount_error">Veuillez saisir le montant</string>
     <string name="pay_debt_amount">Le montant doit être inférieur au montant restant dû</string>
     <string name="person_name_empty_error">Le nom de la personne ne doit pas être vide</string>
+    <string name="receive">Recevoir</string>
+    <string name="debt_repayment">Remboursement de la dette</string>
 </resources>

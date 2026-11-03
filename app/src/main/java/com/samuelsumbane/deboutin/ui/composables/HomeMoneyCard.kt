@@ -57,7 +57,7 @@ fun CircularContainer(
     ) {
         Column(
             modifier = Modifier
-                .size(195.dp)
+                .size(225.dp)
                 .border(2.dp, MaterialTheme.colorScheme.onBackground.copy(0.5f), RoundedCornerShape(50)),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -68,7 +68,7 @@ fun CircularContainer(
                 Text(
                     text = amount.moneyFormat(),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 30.sp,
+                    fontSize = if (amount.toString().length < 8) 30.sp else 25.sp,
                     modifier = Modifier
                         .padding(end = 5.dp)
                 )

@@ -15,11 +15,6 @@ fun convertLongToDateTimeString(long: Long): String {
 }
 
 fun Double.moneyFormat(): String {
-    /*val splitedAmount = this.toString().split(".")
-    val rightValue = splitedAmount.first()
-    val leftValue = splitedAmount.last().take(2)
-    return "${rightValue}.$leftValue"*/
-
     val f = NumberFormat.getNumberInstance(Locale("en")).apply {
         minimumFractionDigits = 2
         maximumFractionDigits = 2

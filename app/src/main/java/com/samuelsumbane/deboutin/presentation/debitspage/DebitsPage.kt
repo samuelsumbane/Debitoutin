@@ -115,7 +115,7 @@ fun DebitsPage() {
         val foundDebitsList = remember(debitsList, textInputValue) {
             if (textInputValue.isBlank()) debitsList
             else {
-                debitsList.filter { it.personName.contains(textInputValue, ignoreCase = true) || it.amount.toString().contains(textInputValue) }
+                debitsList.filter { it.debtor.contains(textInputValue, ignoreCase = true) || it.amount.toString().contains(textInputValue) }
             }
         }
 
@@ -257,7 +257,7 @@ fun TabContent(
         ) {
             items(foundDebitsList) { debit ->
                 DebitItem(
-                    debit.personName, debit.type,
+                    debit.debtor, debit.type,
                     debit.amount,
                     paymentComplete = debit.paidAmount >= debit.amount
                 ) {
@@ -292,7 +292,7 @@ fun TabContent(
             ) {
 
                 TextInput(
-                    label = stringResource(R.string.person_name),
+                    label = stringResource(R.string.debtor),
                     value = debitsUiState.personName
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
                 debitsUiState.personNameError?.let { personNameError ->

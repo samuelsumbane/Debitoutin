@@ -21,7 +21,7 @@
     <string name="search_debit">Pesquisar dívida</string>
     <string name="cancel">Cancelar</string>
     <string name="add">Adicionar</string>
-    <string name="person_name">Nome da pessoa</string>
+    <string name="debtor">Devedor</string>
     <string name="amount">Valor</string>
     <string name="phone_number">Número de telefone (opcional)</string>
     <string name="description_option">Descrição (opcional)</string>
@@ -47,4 +47,6 @@
     <string name="enter_amount_error">Por favor, introduza o valor</string>
     <string name="pay_debt_amount">O valor deve ser inferior ao valor em dívida</string>
     <string name="person_name_empty_error">O nome da pessoa não pode estar vazio</string>
+    <string name="receive">Receber</string>
+    <string name="debt_repayment">Pagamento da dívida</string>
 </resources>

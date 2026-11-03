@@ -121,7 +121,7 @@ fun SingleDebitPage(
                         )
                 ) {
                     Text(
-                        text = debit.personName,
+                        text = debit.debtor,
                         fontWeight = FontWeight.Bold,
                         fontSize = 19.sp,
                         modifier = Modifier
@@ -198,7 +198,7 @@ fun SingleDebitPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AppButton(
-                            text = stringResource(R.string.pay),
+                            text = if (debit.type == DebitType.In) stringResource(R.string.receive) else stringResource(R.string.pay),
                             enabled = debit.paidAmount < debit.amount
                         ) {
                             coroutine.launch {
@@ -216,7 +216,7 @@ fun SingleDebitPage(
 
                 if (singleDebitUiState.showModalInSingleDebit) {
                     Modal(
-                        title = stringResource(R.string.pay_debit),
+                        title = stringResource(R.string.debt_repayment),
                         onDismiss = {
                             debitViewModel.changeSingleDebitModalVisibility(false)
                         }
@@ -226,10 +226,10 @@ fun SingleDebitPage(
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(5.dp)
                         ) {
-                            FormText(text = "${stringResource(R.string.remaining_amount)} ${actualDebit.remainingAmount}")
+                            FormText(text = "${stringResource(R.string.remaining_amount)}: ${actualDebit.remainingAmount}")
 
                             DoubleInputField(
-                                label = stringResource(R.string.amount_to_pay),
+                                label = stringResource(R.string.amount),
                                 value = toPayAmount,
                                 onValueChange = { newValue ->
                                     toPayAmount = newValue
@@ -257,7 +257,7 @@ fun SingleDebitPage(
                                     }
                                 }
                                 AppButton(
-                                    text = stringResource(R.string.pay),
+                                    text = if(debit.type == DebitType.In) stringResource(R.string.receive) else stringResource(R.string.pay),
                                     enabled = actualDebit.amount != actualDebit.paidAmount
                                 ) {
                                     toPayAmount?.let { amountToPay ->
