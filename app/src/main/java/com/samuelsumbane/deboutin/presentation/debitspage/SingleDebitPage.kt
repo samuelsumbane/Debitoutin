@@ -239,8 +239,8 @@ fun SingleDebitPage(
                                     .fillMaxWidth()
                             )
 
-                            if (singleDebitUiState.remainingAmountError.isNotBlank()) {
-                                ErrorText(singleDebitUiState.remainingAmountError)
+                            singleDebitUiState.remainingAmountError?.let { error ->
+                                ErrorText(stringResource(error))
                             }
 
                             Row(
@@ -275,9 +275,9 @@ fun SingleDebitPage(
                 }
             }
 
-            if (singleDebitUiState.toastText.isNotBlank()) {
-                toastAlert(context, singleDebitUiState.toastText)
-                debitViewModel.setToastText("")
+            if (singleDebitUiState.toastCode == 201) {
+                toastAlert(context, stringResource(R.string.payment_received))
+                debitViewModel.setToastCode(0)
             }
 
         } ?: run {

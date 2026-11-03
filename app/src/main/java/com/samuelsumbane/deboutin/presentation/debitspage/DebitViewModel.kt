@@ -2,10 +2,10 @@ package com.samuelsumbane.deboutin.presentation.debitspage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
-import com.samuelsumbane.deboutin.ui.composables.toastAlert
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -45,13 +45,13 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
     private fun pay(debit: Debit, amount: Double) {
         viewModelScope.launch {
-            updateState { it.copy(remainingAmountError = "") }
+            updateState { it.copy(remainingAmountError = null) }
             if (amount > debit.remainingAmount) {
-                updateState { it.copy(remainingAmountError = "Amount to pay is greater than remaining amount") }
+                updateState { it.copy(remainingAmountError = R.string.pay_debt_amount) }
                 return@launch
             }
             if (amount == 0.0) {
-                updateState { it.copy(remainingAmountError = "Please enter an amount") }
+                updateState { it.copy(remainingAmountError = R.string.enter_amount_error) }
                 return@launch
             }
 
@@ -68,7 +68,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                 )
             }
 
-            setToastText("Pagamento recebido")
+            setToastCode(201)
         }
     }
 
@@ -108,12 +108,12 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
     private fun addDebit() {
         viewModelScope.launch {
             if (debitsUiState.value.personName.isBlank()) {
-                updateState { it.copy(personNameError = "Person name not be empty") }
+                updateState { it.copy(personNameError = R.string.person_name_empty_error) }
                 return@launch
             }
 
             if (debitsUiState.value.debitAmount == 0.0) {
-                updateState { it.copy(amountError = "Please, enter a amount") }
+                updateState { it.copy(amountError = R.string.enter_amount_error) }
                 return@launch
             }
 
@@ -135,7 +135,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
             changeModalVisibility(false)
 
-            setToastText("Debit added successfully")
+            setToastCode(200)
         }
     }
 
@@ -143,9 +143,9 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         updateState {
             it.copy(
                 personName = "",
-                personNameError = "",
+                personNameError = null,
                 debitAmount = 0.0,
-                amountError = "",
+                amountError = null,
                 phoneNumber = "",
                 description = ""
             )
@@ -157,8 +157,8 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         updateState { it.copy(showModalInSingleDebit = toVisible) }
     }
 
-    fun setToastText(text: String) {
-        updateState { it.copy(toastText = text) }
+    fun setToastCode(code: Int) {
+        updateState { it.copy(toastCode = code) }
     }
 
     fun setSingleDebit(debit: Debit) {

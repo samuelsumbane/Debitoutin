@@ -28,16 +28,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -299,13 +295,17 @@ fun TabContent(
                     label = stringResource(R.string.person_name),
                     value = debitsUiState.personName
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
-                ErrorText(debitsUiState.personNameError)
+                debitsUiState.personNameError?.let { personNameError ->
+                    ErrorText(stringResource(personNameError))
+                }
 
                 DoubleInputField(
                     label = stringResource(R.string.amount),
                     value = debitsUiState.debitAmount
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
-                ErrorText(debitsUiState.amountError)
+                debitsUiState.amountError?.let { amountError ->
+                    ErrorText(stringResource(amountError))
+                }
 
                 TextInput(
                     label = stringResource(R.string.phone_number_optional),
@@ -344,9 +344,9 @@ fun TabContent(
         }
     }
 
-    if (debitsUiState.toastText.isNotBlank()) {
-        toastAlert(context, debitsUiState.toastText)
-        debitViewModel.setToastText("")
+    if (debitsUiState.toastCode == 200) {
+        toastAlert(context, stringResource(R.string.debit_added_successfully))
+        debitViewModel.setToastCode(0)
     }
 
 }

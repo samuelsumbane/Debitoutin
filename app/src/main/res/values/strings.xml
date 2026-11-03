@@ -43,4 +43,9 @@
     <string name="description">Description</string>
     <string name="phone_number_optional">Phone number (optional)</string>
     <string name="add_out_debit">Add out debit</string>
+    <string name="payment_received">Payment received</string>
+    <string name="debit_added_successfully">Debit added successfully</string>
+    <string name="enter_amount_error">Please, enter amout</string>
+    <string name="pay_debt_amount">The amount must be less than the remaining amount</string>
+    <string name="person_name_empty_error">Person name must not be empty</string>
 </resources>

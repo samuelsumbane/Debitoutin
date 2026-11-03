@@ -3,6 +3,8 @@ package com.samuelsumbane.deboutin.core
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import java.text.NumberFormat
+import java.util.Locale
 
 
 fun convertLongToDateTimeString(long: Long): String {
@@ -13,8 +15,14 @@ fun convertLongToDateTimeString(long: Long): String {
 }
 
 fun Double.moneyFormat(): String {
-    val splitedAmount = this.toString().split(".")
+    /*val splitedAmount = this.toString().split(".")
     val rightValue = splitedAmount.first()
     val leftValue = splitedAmount.last().take(2)
-    return "${rightValue}.$leftValue"
+    return "${rightValue}.$leftValue"*/
+
+    val f = NumberFormat.getNumberInstance(Locale("en")).apply {
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }
+    return "${f.format(this)}"
 }

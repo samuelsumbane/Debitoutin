@@ -42,4 +42,9 @@
     <string name="description">Descrição</string>
     <string name="phone_number_optional">Número de telefone (opcional)</string>
     <string name="add_out_debit">Adicionar dívida a pagar</string>
+    <string name="payment_received">Pagamento recebido</string>
+    <string name="debit_added_successfully">Dívida adicionada com sucesso</string>
+    <string name="enter_amount_error">Por favor, introduza o valor</string>
+    <string name="pay_debt_amount">O valor deve ser inferior ao valor em dívida</string>
+    <string name="person_name_empty_error">O nome da pessoa não pode estar vazio</string>
 </resources>
