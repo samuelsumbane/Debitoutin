@@ -38,21 +38,16 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val settingViewModel = koinViewModel<SettingsViewModel>()
             val settingsUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
+            val isDarkMode = when (settingsUiState.theme) {
+                "Dark" -> true
+                "Light" -> false
+                else -> isSystemInDarkTheme()
+            }
 
-            if (settingsUiState.theme.isBlank()) {
-                Loading()
-            } else {
-                val isDarkMode = when (settingsUiState.theme) {
-                    "Dark" -> true
-                    "Light" -> false
-                    else -> isSystemInDarkTheme()
-                }
-
-                DeboutinTheme(
-                    darkTheme = isDarkMode
-                ) {
-                    Navigator(HomePageScreen())
-                }
+            DeboutinTheme(
+                darkTheme = isDarkMode
+            ) {
+                Navigator(HomePageScreen())
             }
         }
     }

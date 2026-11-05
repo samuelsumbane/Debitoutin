@@ -49,4 +49,5 @@
     <string name="person_name_empty_error">El nombre de la persona no puede estar vacío</string>
     <string name="receive">Recibir</string>
     <string name="debt_repayment">Pago de la deuda</string>
+    <string name="creditor">Acreedor</string>
 </resources>

@@ -49,4 +49,5 @@
     <string name="person_name_empty_error">Le nom de la personne ne doit pas être vide</string>
     <string name="receive">Recevoir</string>
     <string name="debt_repayment">Remboursement de la dette</string>
+    <string name="creditor">Créancier</string>
 </resources>

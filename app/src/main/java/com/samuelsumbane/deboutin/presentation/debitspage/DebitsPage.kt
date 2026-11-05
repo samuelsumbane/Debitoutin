@@ -292,7 +292,7 @@ fun TabContent(
             ) {
 
                 TextInput(
-                    label = stringResource(R.string.debtor),
+                    label = if (debitType == DebitType.In) stringResource(R.string.debtor) else stringResource(R.string.creditor),
                     value = debitsUiState.personName
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
                 debitsUiState.personNameError?.let { personNameError ->
