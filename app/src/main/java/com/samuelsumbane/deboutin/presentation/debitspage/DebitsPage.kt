@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +65,7 @@ import com.samuelsumbane.deboutin.ui.composables.TextInput
 import com.samuelsumbane.deboutin.ui.composables.toastAlert
 import com.samuelsumbane.deboutin.ui.minCutShape
 import com.samuelsumbane.deboutin.ui.normalOneCutShape
+import org.jetbrains.annotations.Nls
 import org.koin.androidx.compose.koinViewModel
 
 class DebitPageScreen() : Screen {
@@ -293,7 +295,8 @@ fun TabContent(
 
                 TextInput(
                     label = if (debitType == DebitType.In) stringResource(R.string.debtor) else stringResource(R.string.creditor),
-                    value = debitsUiState.personName
+                    value = debitsUiState.personName,
+                    capitalization = KeyboardCapitalization.Words
                 ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
                 debitsUiState.personNameError?.let { personNameError ->
                     ErrorText(stringResource(personNameError))
