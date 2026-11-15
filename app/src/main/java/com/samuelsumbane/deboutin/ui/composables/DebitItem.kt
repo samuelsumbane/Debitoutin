@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,10 +30,13 @@ fun DebitItem(
     name: String,
     debitType: DebitType,
     amount: Double,
+    currency: String,
+    datetime: String,
+    remainingAmount: Double,
     paymentComplete: Boolean = false,
     onClick: () -> Unit
 ) {
-  Row(
+  Column(
       modifier = Modifier
           .padding(20.dp, 10.dp)
           .fillMaxWidth()
@@ -46,16 +50,16 @@ fun DebitItem(
               shape = normalCutShape
           )
           .clickable { onClick() }
-          .padding(18.dp, 0.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween
+          .padding(18.dp, 5.dp),
   ) {
-      Text(text = name)
-      Text(
-          text = amount.moneyFormat(),
-          fontWeight = FontWeight.Bold,
-          fontStyle = FontStyle.Italic,
-          fontSize = 17.sp
-      )
+      SpacedAroundRow {
+          Text(text = name)
+          Money(amount, currency)
+      }
+
+      SpacedAroundRow {
+          MinText(text = datetime)
+          MinText(text = remainingAmount.moneyFormat())
+      }
   }
 }

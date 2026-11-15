@@ -26,9 +26,6 @@ class SettingsViewModel(
         }
     }
 
-    fun reset() {
-        _settingState.value = SettingUiState()
-    }
     fun onEvent(event: SettingsUiEvents) {
         when (event) {
             is SettingsUiEvents.OnUpdateTheme -> saveTheme(event.newTheme)

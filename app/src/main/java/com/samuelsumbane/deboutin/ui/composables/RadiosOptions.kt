@@ -1,0 +1,67 @@
+package com.samuelsumbane.deboutin.ui.composables
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.samuelsumbane.deboutin.domain.model.DebitType
+
+@Composable
+fun RadiosOptions(
+    activeDebit: DebitType,
+    onChangeDebitType: (DebitType) -> Unit
+) {
+
+    Row(
+        modifier = Modifier
+            .padding(10.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        AppRadioButton(
+            selected = activeDebit == DebitType.In,
+            text = "In"
+        ) {
+            onChangeDebitType(DebitType.In)
+        }
+
+        AppRadioButton(
+            selected = activeDebit == DebitType.Out,
+            text = "Out"
+        ) {
+            onChangeDebitType(DebitType.Out)
+        }
+    }
+}
+
+@Composable
+fun AppRadioButton(
+    selected: Boolean,
+    text: String,
+    onSelect: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = onSelect,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = MaterialTheme.colorScheme.primary
+            ),
+            modifier = Modifier.padding(end = 10.dp)
+        )
+
+        Text(text = text)
+    }
+}

@@ -8,6 +8,8 @@ sealed interface DebitUiEvents {
     data class OnDeleteDebit(val debit: Debit) : DebitUiEvents
     data class OnFillForm(
         val debitType: DebitType? = null,
+        val currency: String? = null,
+        val selectedTabIndex: Int? = null,
         val personName: String? = null,
         val debitAmount: Double? = null,
         val phoneNumber: String? = null,

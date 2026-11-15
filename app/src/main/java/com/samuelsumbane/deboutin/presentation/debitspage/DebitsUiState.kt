@@ -12,6 +12,7 @@ data class DebitsUiState(
     val debitType: DebitType = DebitType.In,
     val selectedTabIndex: Int = 0,
     val personName: String = "",
+    val currency: String = "",
     val debitAmount: Double = 0.0,
     val personNameError: Int? = null,
     val amountError: Int? = null,

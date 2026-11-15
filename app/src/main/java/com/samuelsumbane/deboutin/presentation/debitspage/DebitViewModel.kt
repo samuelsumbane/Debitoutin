@@ -38,7 +38,14 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
         when (event) {
             is DebitUiEvents.OnPayDebit -> pay(event.debit, event.debitAmount)
             is DebitUiEvents.OnDeleteDebit -> deleteDebit(event.debit)
-            is DebitUiEvents.OnFillForm -> fillForm(event.debitType, event.personName, event.debitAmount, event.phoneNumber, event.description)
+            is DebitUiEvents.OnFillForm -> fillForm(
+                debitType = event.debitType,
+
+                personName = event.personName,
+                debitAmount = event.debitAmount,
+                phoneNumber = event.phoneNumber,
+                description = event.description
+            )
             DebitUiEvents.OnAddDebit -> addDebit()
         }
     }
@@ -84,12 +91,16 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
 
     private fun fillForm(
         debitType: DebitType? = null,
+        currency: String? = null,
+        selectedTabIndex: Int? = null,
         personName: String? = null,
         debitAmount: Double? = null,
         phoneNumber: String? = null,
         description: String? = null
     ) {
         debitType?.let { debitType -> updateState { it.copy(debitType = debitType) } }
+        currency?.let { currency -> updateState { it.copy(currency = currency) }}
+        selectedTabIndex?.let { selectedTabIndex -> updateState { it.copy(selectedTabIndex = selectedTabIndex) } }
         personName?.let { personName -> updateState { it.copy(personName = personName) } }
         debitAmount?.let { debitAmount -> updateState { it.copy(debitAmount = debitAmount) }}
         phoneNumber?.let { phoneNumber -> updateState { it.copy(phoneNumber = phoneNumber) }}
@@ -124,6 +135,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                     type = debitsUiState.value.debitType,
                     debtor = debitsUiState.value.personName,
                     phoneNumber = debitsUiState.value.phoneNumber,
+                    currency = debitsUiState.value.currency,
                     amount = debitsUiState.value.debitAmount,
                     paidAmount = 0.0,
                     remainingAmount = debitsUiState.value.debitAmount,
