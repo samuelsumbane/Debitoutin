@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -302,75 +303,84 @@ fun TabContent(
             title = if (debitsUiState.debitType == DebitType.In) stringResource(R.string.add_in_debit) else stringResource(R.string.add_out_debit),
             onDismiss = { debitViewModel.changeModalVisibility(false) }
         ) {
-            Column(
+            LazyColumn(
                 modifier = Modifier
-                    .padding(12.dp),
+                    .padding(5.dp)
+                    .fillMaxHeight(0.75f),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(15.dp)
             ) {
-
-                RadiosOptions(
-                    activeDebit = currentDebitType
-                ) { newDebitType ->
-                    currentDebitType = newDebitType
-                }
-
-                TextInput(
-                    label = if (currentDebitType == DebitType.In) stringResource(R.string.debtor) else stringResource(R.string.creditor),
-                    value = debitsUiState.personName,
-                    capitalization = KeyboardCapitalization.Words
-                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
-                debitsUiState.personNameError?.let { personNameError ->
-                    ErrorText(stringResource(personNameError))
-                }
-
-                DoubleInputField(
-                    label = stringResource(R.string.amount),
-                    value = debitsUiState.debitAmount
-                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
-                debitsUiState.amountError?.let { amountError ->
-                    ErrorText(stringResource(amountError))
-                }
-
-                SelectBox(
-                    label = stringResource(R.string.currency),
-                    selectedOption = settingUiState.currency,
-                    optionList = currencyList,
-                    modifier = Modifier
-                        .padding(10.dp, 0.dp)
-                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(currency = it)) }
-
-                TextInput(
-                    label = stringResource(R.string.phone_number_optional),
-                    value = debitsUiState.phoneNumber,
-                    keyboardType = KeyboardType.Phone
-                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(phoneNumber = it)) }
-
-                TextInput(
-                    label = stringResource(R.string.description_option),
-                    value = debitsUiState.description,
-                ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(description = it)) }
-                Text(
-                    text = "${debitsUiState.descriptionLen}/${debitViewModel.descriptionMaxLen}",
-                    fontSize = 10.sp,
-                    modifier = Modifier
-                        .padding(end = 10.dp)
-                        .align(Alignment.End)
-                )
-
-                Row(
-                    modifier = Modifier
-                        .padding(top = 9.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppOutlinedButton(text = stringResource(R.string.cancel)) {
-                        debitViewModel.changeModalVisibility(false)
+                items(1) {
+                    RadiosOptions(
+                        activeDebit = currentDebitType
+                    ) { newDebitType ->
+                        currentDebitType = newDebitType
                     }
 
-                    AppButton(text = stringResource(R.string.add)) {
-                        debitViewModel.onEvent(DebitUiEvents.OnAddDebit)
+                    TextInput(
+                        label = if (currentDebitType == DebitType.In) stringResource(R.string.debtor) else stringResource(
+                            R.string.creditor
+                        ),
+                        value = debitsUiState.personName,
+                        capitalization = KeyboardCapitalization.Words
+                    ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(personName = it)) }
+                    debitsUiState.personNameError?.let { personNameError ->
+                        ErrorText(stringResource(personNameError))
+                    }
+
+                    DoubleInputField(
+                        label = stringResource(R.string.amount),
+                        value = debitsUiState.debitAmount
+                    ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(debitAmount = it)) }
+                    debitsUiState.amountError?.let { amountError ->
+                        ErrorText(stringResource(amountError))
+                    }
+
+                    SelectBox(
+                        label = stringResource(R.string.currency),
+                        selectedOption = debitsUiState.currency,
+                        optionList = currencyList,
+                        modifier = Modifier
+                            .padding(10.dp, 0.dp)
+                    ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(currency = it)) }
+
+                    TextInput(
+                        label = stringResource(R.string.phone_number_optional),
+                        value = debitsUiState.phoneNumber,
+                        keyboardType = KeyboardType.Phone
+                    ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(phoneNumber = it)) }
+
+                    TextInput(
+                        label = stringResource(R.string.description_option),
+                        value = debitsUiState.description,
+                    ) { debitViewModel.onEvent(DebitUiEvents.OnFillForm(description = it)) }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            text = "${debitsUiState.descriptionLen}/${debitViewModel.descriptionMaxLen}",
+                            fontSize = 10.sp,
+                            modifier = Modifier
+                                .padding(end = 10.dp)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .padding(top = 9.dp)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppOutlinedButton(text = stringResource(R.string.cancel)) {
+                            debitViewModel.changeModalVisibility(false)
+                        }
+
+                        AppButton(text = stringResource(R.string.add)) {
+                            debitViewModel.onEvent(DebitUiEvents.OnAddDebit)
+                        }
                     }
                 }
             }

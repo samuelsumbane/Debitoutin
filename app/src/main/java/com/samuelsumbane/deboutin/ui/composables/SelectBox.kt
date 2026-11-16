@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +45,7 @@ fun SelectBox(
 
         Row(
             modifier = Modifier
+                .height(40.dp)
                 .background(MaterialTheme.colorScheme.secondary),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -56,7 +58,7 @@ fun SelectBox(
                     .fillMaxWidth(0.90f)
                     .background(MaterialTheme.colorScheme.secondary)
                     .clickable { expanded = !expanded }
-                    .padding(10.dp)
+                    .padding(4.dp)
             )
             IconButton(
                 onClick = { expanded = !expanded }
@@ -69,7 +71,6 @@ fun SelectBox(
                 } else {
                     ArrowIcon()
                 }
-
             }
         }
 

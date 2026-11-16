@@ -3,6 +3,7 @@ package com.samuelsumbane.deboutin.presentation.debitspage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.samuelsumbane.deboutin.R
+import com.samuelsumbane.deboutin.data.currencyList
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
@@ -40,7 +41,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             is DebitUiEvents.OnDeleteDebit -> deleteDebit(event.debit)
             is DebitUiEvents.OnFillForm -> fillForm(
                 debitType = event.debitType,
-
+                currency = event.currency,
                 personName = event.personName,
                 debitAmount = event.debitAmount,
                 phoneNumber = event.phoneNumber,
@@ -129,13 +130,14 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             }
 
             val currentMillis = System.currentTimeMillis()
+            val currency = debitsUiState.value.currency.ifBlank { currencyList.first() }
 
             repo.addDebit(
                 Debit(
                     type = debitsUiState.value.debitType,
                     debtor = debitsUiState.value.personName,
                     phoneNumber = debitsUiState.value.phoneNumber,
-                    currency = debitsUiState.value.currency,
+                    currency = currency,
                     amount = debitsUiState.value.debitAmount,
                     paidAmount = 0.0,
                     remainingAmount = debitsUiState.value.debitAmount,

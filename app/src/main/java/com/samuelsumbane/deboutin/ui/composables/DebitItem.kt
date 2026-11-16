@@ -50,7 +50,7 @@ fun DebitItem(
               shape = normalCutShape
           )
           .clickable { onClick() }
-          .padding(18.dp, 5.dp),
+          .padding(18.dp, 2.dp),
   ) {
       SpacedAroundRow {
           Text(text = name)
@@ -59,7 +59,7 @@ fun DebitItem(
 
       SpacedAroundRow {
           MinText(text = datetime)
-          MinText(text = remainingAmount.moneyFormat())
+          Money(remainingAmount, currency, minText = true)
       }
   }
 }

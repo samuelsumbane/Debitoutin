@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -82,7 +83,7 @@ fun TextInput(
 ) {
     Column(
         modifier = Modifier
-            .padding(8.dp, 5.dp)
+            .padding(8.dp, 2.dp)
             .fillMaxWidth()
     ) {
         Text(text = label)
@@ -93,11 +94,15 @@ fun TextInput(
                 .background(MaterialTheme.colorScheme.secondary)
                 .fillMaxWidth()
                 .padding(8.dp, 12.dp),
+            textStyle = TextStyle(
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Left
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
             keyboardOptions = KeyboardOptions(
                 capitalization = capitalization,
                 keyboardType = keyboardType
             ),
         )
     }
-
 }

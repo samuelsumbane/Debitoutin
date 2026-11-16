@@ -24,20 +24,25 @@ fun MinText(
 }
 
 @Composable
-fun Money(amount: Double, currency: String) {
+fun Money(
+    amount: Double,
+    currency: String,
+    minText: Boolean = false,
+) {
     Row(
        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = currency,
-            fontSize = 14.sp
+            text = "$currency ",
+            fontSize = if (minText) 12.sp else 14.sp
         )
 
         Text(
             text = amount.moneyFormat(),
-            fontWeight = FontWeight.Bold,
+            fontWeight = if (minText) FontWeight.Normal else FontWeight.Bold,
             fontStyle = FontStyle.Italic,
-            fontSize = 17.sp
+            fontSize = if (minText) 14.sp else 17.sp,
+            color = if (minText) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground
         )
     }
 }
