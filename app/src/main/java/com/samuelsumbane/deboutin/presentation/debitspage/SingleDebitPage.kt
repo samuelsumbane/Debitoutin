@@ -158,9 +158,9 @@ fun SingleDebitPage(
                         .zip(
                             listOf(
                                 debitTypeName,
-                                "${actualDebit.amount.moneyFormat()} ${settingsUiState.currency}",
-                                "${actualDebit.paidAmount.moneyFormat()} ${settingsUiState.currency}",
-                                "${actualDebit.remainingAmount.moneyFormat()} ${settingsUiState.currency}",
+                                "${actualDebit.amount.moneyFormat()} ${actualDebit.currency}",
+                                "${actualDebit.paidAmount.moneyFormat()} ${actualDebit.currency}",
+                                "${actualDebit.remainingAmount.moneyFormat()} ${actualDebit.currency}",
                                 debit.description,
                                 debit.phoneNumber,
                                 createdAt,
@@ -226,7 +226,7 @@ fun SingleDebitPage(
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(5.dp)
                         ) {
-                            FormText(text = "${stringResource(R.string.remaining_amount)}: ${actualDebit.remainingAmount}")
+                            FormText(text = "${stringResource(R.string.remaining_amount)}: ${actualDebit.remainingAmount} ${debit.currency}")
 
                             DoubleInputField(
                                 label = stringResource(R.string.amount),

@@ -45,8 +45,8 @@ fun SearchInput(
 
     Row(
         modifier = Modifier
-            .padding(8.dp)
-            .fillMaxWidth(),
+            .padding(8.dp, 0.dp)
+            .fillMaxWidth(0.90f),
         horizontalArrangement = Arrangement.End
     ) {
         if (expanded) {

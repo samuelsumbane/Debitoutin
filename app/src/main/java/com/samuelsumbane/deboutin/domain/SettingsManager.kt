@@ -15,8 +15,8 @@ private val Context.dataStore by preferencesDataStore("settings")
 class SettingsManager(val context: Context) {
 
     val theme = stringPreferencesKey("theme")
-    val idiom = stringPreferencesKey("idiom")
     val currency = stringPreferencesKey("currency")
+    val sortDebitsOption = stringPreferencesKey("sort_debits_option")
 
     suspend fun readSavedStringsValues(field: Preferences.Key<String>): String? {
         val pref = context.dataStore.data.first()

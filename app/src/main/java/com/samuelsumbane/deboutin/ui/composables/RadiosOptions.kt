@@ -76,3 +76,31 @@ fun AppRadioButton(
         Text(text = text)
     }
 }
+
+@Composable
+fun SortDebitOptions(
+    selectedOption: String
+) {
+    val optionsLabels = listOf(
+        "Newest date first",
+        "Oldest date first",
+        "High amount first",
+        "Low amount first",
+        "Name A -> Z",
+        "Name Z -> A"
+    )
+    Column(
+        modifier = Modifier
+            .padding(10.dp)
+            .fillMaxWidth()
+    ) {
+//        AppRadioButton(text = "Newest date first") { }
+        optionsLabels.forEach { text ->
+            AppRadioButton(
+                selected = selectedOption == text,
+                text = text
+            ) { }
+        }
+
+    }
+}

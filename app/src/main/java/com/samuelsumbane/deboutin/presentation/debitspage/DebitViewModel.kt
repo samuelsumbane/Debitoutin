@@ -27,7 +27,6 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
                         outDebits = debits.filter { debit -> debit.type == DebitType.Out },
                         pageStae = PageState.Data
                     )
-
                 }
             }
         }
@@ -132,6 +131,7 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             val currentMillis = System.currentTimeMillis()
             val currency = debitsUiState.value.currency.ifBlank { currencyList.first() }
 
+            println("DebitType: on Submit: ${debitsUiState.value.debitType}")
             repo.addDebit(
                 Debit(
                     type = debitsUiState.value.debitType,
@@ -180,4 +180,14 @@ class DebitViewModel(private val repo: DebitRepository) : ViewModel() {
             it.copy(actualDebit = debit)
         }
     }
+
+    fun fillDefaultValues(
+        currency: String,
+    ) {
+        updateState { it.copy(currency = currency) }
+    }
+
+    fun enabledToShowPageOptions(enabled: Boolean) = updateState { it.copy(showDebitsPageOptions = enabled) }
+
+    fun enabledToShowSortDebitOptions(enabled: Boolean) = updateState { it.copy(showSortDebitsOptions = enabled) }
 }

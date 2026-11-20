@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -59,12 +60,12 @@ fun DoubleInputField(
                 onValueChange(cleaned.replace(",", ".").toDoubleOrNull())
             },
             textStyle = TextStyle(
-                color = MaterialTheme.colorScheme.onBackground,
+                color = Color.White,
                 textAlign = TextAlign.Left
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = modifier
-                .background(MaterialTheme.colorScheme.secondary)
+                .background(MaterialTheme.colorScheme.secondary.copy(0.8f))
                 .fillMaxWidth()
                 .padding(8.dp, 12.dp)
             ,
@@ -91,11 +92,11 @@ fun TextInput(
             value = value,
             onValueChange = { onValueChange(it) },
             modifier = modifier
-                .background(MaterialTheme.colorScheme.secondary)
+                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f))
                 .fillMaxWidth()
                 .padding(8.dp, 12.dp),
             textStyle = TextStyle(
-                color = MaterialTheme.colorScheme.onBackground,
+                color = Color.White,
                 textAlign = TextAlign.Left
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),

@@ -20,7 +20,7 @@ import com.samuelsumbane.deboutin.ui.bigCutShape
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Modal(
-    title: String,
+    title: String? = null,
     onDismiss: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -35,14 +35,16 @@ fun Modal(
         Column(
             modifier = Modifier
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier
-                    .padding(15.dp)
-            )
+            title?.let { title ->
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier
+                        .padding(15.dp)
+                )
+            }
             content()
         }
     }

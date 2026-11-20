@@ -25,4 +25,10 @@ class SettingsRepositoryImpl(
     override suspend fun saveCurrency(currency: String) {
         manager.saveStringsValues(manager.currency, currency)
     }
+
+    override suspend fun getSortDebitsOption(): String {
+        return manager.readSavedStringsValues(manager.sortDebitsOption)
+    }
+
+
 }

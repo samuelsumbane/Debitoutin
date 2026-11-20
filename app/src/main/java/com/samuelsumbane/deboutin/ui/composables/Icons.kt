@@ -16,3 +16,14 @@ fun ArrowIcon(
         modifier = modifier
     )
 }
+
+@Composable
+fun OptionsIcon(
+    modifier: Modifier = Modifier
+) {
+    Icon(
+        painter = painterResource(R.drawable.home),
+        contentDescription = "Options",
+        modifier = modifier
+    )
+}
