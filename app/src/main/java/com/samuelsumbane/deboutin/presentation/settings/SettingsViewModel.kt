@@ -36,11 +36,12 @@ class SettingsViewModel(
 
     suspend fun loadSettings() {
         val savedCurrency = settingRepo.getCurrency()
+        val sortDebitsOptionIndex = settingRepo.getSortDebitsOptionIndex()
 
-        println("currency: it is $savedCurrency")
         updateState {
             it.copy(
-                currency = savedCurrency
+                currency = savedCurrency,
+                sortDebitsOptionIdex = sortDebitsOptionIndex
             )
         }
     }
@@ -74,6 +75,13 @@ class SettingsViewModel(
         viewModelScope.launch {
             updateState { it.copy(currency = newCurrency) }
             settingRepo.saveCurrency(newCurrency)
+        }
+    }
+
+    fun saveSortDebitsOptionIndex(index: Int) {
+        viewModelScope.launch {
+            updateState { it.copy(sortDebitsOptionIdex = index) }
+            settingRepo.saveSortDebitsOptionIndex(index)
         }
     }
 }

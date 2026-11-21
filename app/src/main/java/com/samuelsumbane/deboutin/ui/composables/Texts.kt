@@ -14,7 +14,7 @@ import com.samuelsumbane.deboutin.core.moneyFormat
 @Composable
 fun MinText(
     text: String,
-    color: Color = MaterialTheme.colorScheme.secondary
+    color: Color = Color.Black
 ) {
     Text(
         text = text,
@@ -42,7 +42,7 @@ fun Money(
             fontWeight = if (minText) FontWeight.Normal else FontWeight.Bold,
             fontStyle = FontStyle.Italic,
             fontSize = if (minText) 14.sp else 17.sp,
-            color = if (minText) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground
+            color = if (minText) Color.Black else MaterialTheme.colorScheme.onBackground
         )
     }
 }

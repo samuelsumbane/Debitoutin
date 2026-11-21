@@ -4,6 +4,7 @@ import android.R.attr.value
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -16,11 +17,16 @@ class SettingsManager(val context: Context) {
 
     val theme = stringPreferencesKey("theme")
     val currency = stringPreferencesKey("currency")
-    val sortDebitsOption = stringPreferencesKey("sort_debits_option")
+    val sortDebitsOption = intPreferencesKey("sort_debits_option")
 
     suspend fun readSavedStringsValues(field: Preferences.Key<String>): String? {
         val pref = context.dataStore.data.first()
         return pref[field]
+    }
+
+    suspend fun readSavedIntValues(field: Preferences.Key<Int>): Int {
+        val pref = context.dataStore.data.first()
+        return pref[field]?.toInt() ?: 0
     }
 
     suspend fun readStringValuesFlow(
@@ -37,4 +43,11 @@ class SettingsManager(val context: Context) {
             pref[field] = value
         }
     }
+
+    suspend fun saveIntValues(field: Preferences.Key<Int>, value: Int) {
+        context.dataStore.edit { pref ->
+            pref[field] = value
+        }
+    }
+
 }

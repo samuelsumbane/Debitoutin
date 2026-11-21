@@ -51,4 +51,11 @@
     <string name="receive">Receive</string>
     <string name="debt_repayment">Debt repayment</string>
     <string name="creditor">Creditor</string>
+    <string name="newest_date_first">Newest date first</string>
+    <string name="oldest_date_first">Oldest date first</string>
+    <string name="largest_amount_first">Largest amount first</string>
+    <string name="lowest_amount_first">Lowest amount first</string>
+    <string name="name_a_to_z">Name A -> Z</string>
+    <string name="name_z_to_a">Name Z -> A</string>
+    <string name="all">All</string>
 </resources>

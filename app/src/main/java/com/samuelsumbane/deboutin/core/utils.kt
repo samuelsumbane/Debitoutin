@@ -21,3 +21,8 @@ fun Double.moneyFormat(): String {
     }
     return "${f.format(this)}"
 }
+
+fun String.limitStringTo(number: Int): String {
+    return if (this.length <= number) this else "${this.take(number)}..."
+}
+

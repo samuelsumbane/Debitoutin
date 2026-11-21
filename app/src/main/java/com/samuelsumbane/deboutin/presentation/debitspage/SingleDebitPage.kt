@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -62,11 +63,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class SingleDebitScreen(
     val debit: Debit,
     val debitViewModel: DebitViewModel,
-    val settingsUiState: SettingUiState
 ) : Screen {
     @Composable
     override fun Content() {
-        SingleDebitPage(debit, debitViewModel, settingsUiState)
+        SingleDebitPage(debit, debitViewModel)
     }
 }
 
@@ -75,7 +75,6 @@ class SingleDebitScreen(
 fun SingleDebitPage(
     debit: Debit,
     debitViewModel: DebitViewModel,
-    settingsUiState: SettingUiState
 ) {
     val navigator = LocalNavigator.currentOrThrow
     val singleDebitUiState by debitViewModel.debitsUiState.collectAsStateWithLifecycle()
@@ -109,7 +108,7 @@ fun SingleDebitPage(
                         .padding(20.dp)
                         .fillMaxWidth()
                         .background(
-                            MaterialTheme.colorScheme.background.copy(0.2f),
+                            MaterialTheme.colorScheme.onBackground.copy(0.1f),
                             shape = bigCutShape
                         )
                         .align(Alignment.Center)
@@ -119,6 +118,7 @@ fun SingleDebitPage(
                                 else if (debit.type == DebitType.In) Color(0xFF4DA1E2) else Color.Red,
                             shape = bigCutShape
                         )
+                        .shadow(1.dp)
                 ) {
                     Text(
                         text = debit.debtor,

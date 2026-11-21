@@ -1,5 +1,6 @@
 package com.samuelsumbane.deboutin.ui.composables
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.domain.model.SortOption
 
 @Composable
 fun RadiosOptions(
@@ -62,6 +64,8 @@ fun AppRadioButton(
     onSelect: () -> Unit
 ) {
     Row(
+        modifier = Modifier
+            .clickable { onSelect() },
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
@@ -79,27 +83,20 @@ fun AppRadioButton(
 
 @Composable
 fun SortDebitOptions(
-    selectedOption: String
+    selectedOption: String,
+    onOptionClicked: (Int) -> Unit
 ) {
-    val optionsLabels = listOf(
-        "Newest date first",
-        "Oldest date first",
-        "High amount first",
-        "Low amount first",
-        "Name A -> Z",
-        "Name Z -> A"
-    )
     Column(
         modifier = Modifier
             .padding(10.dp)
             .fillMaxWidth()
     ) {
-//        AppRadioButton(text = "Newest date first") { }
-        optionsLabels.forEach { text ->
+        SortOption.entries.forEach { option ->
+            val optionText = stringResource(option.textId)
             AppRadioButton(
-                selected = selectedOption == text,
-                text = text
-            ) { }
+                selected = selectedOption == optionText,
+                text = optionText
+            ) { onOptionClicked(option.index)}
         }
 
     }

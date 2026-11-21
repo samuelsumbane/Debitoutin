@@ -20,6 +20,7 @@ class MainPageViewModel(private val repo: DebitRepository) : ViewModel() {
     fun getDebits() {
         viewModelScope.launch {
             val debits = repo.getDebits().first()
+            println("debits: $debits")
             getTotalToPay(debits)
             getTotalToBePaid(debits)
             updateState { it.copy(pageState = PageState.Data) }
@@ -32,13 +33,13 @@ class MainPageViewModel(private val repo: DebitRepository) : ViewModel() {
         val debitsSum = debitsList
             .filter { it.type == DebitType.Out && it.amount > it.paidAmount }
             .sumOf { it.remainingAmount }
-        updateState { it.copy(totalToPay = debitsSum) }
+//        updateState { it.copy(totalToPay = debitsSum) }
     }
 
     fun getTotalToBePaid(debitsList: List<Debit>) {
         val debitsToBePaid = debitsList
             .filter { it.type == DebitType.In && it.amount > it.paidAmount }
             .sumOf { it.remainingAmount }
-        updateState { it.copy(totalToBePaid = debitsToBePaid) }
+//        updateState { it.copy(totalToBePaid = debitsToBePaid) }
     }
 }

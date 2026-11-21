@@ -3,11 +3,13 @@ package com.samuelsumbane.deboutin.presentation.debitspage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,14 +18,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -43,8 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -61,10 +56,12 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.core.convertLongToDateTimeString
+import com.samuelsumbane.deboutin.core.limitStringTo
 import com.samuelsumbane.deboutin.data.DebitTab
 import com.samuelsumbane.deboutin.data.currencyList
 import com.samuelsumbane.deboutin.domain.entities.Debit
 import com.samuelsumbane.deboutin.domain.model.DebitType
+import com.samuelsumbane.deboutin.domain.model.SortOption
 import com.samuelsumbane.deboutin.presentation.settings.SettingUiState
 import com.samuelsumbane.deboutin.presentation.settings.SettingsViewModel
 import com.samuelsumbane.deboutin.ui.composables.AppButton
@@ -84,9 +81,6 @@ import com.samuelsumbane.deboutin.ui.composables.SortDebitOptions
 import com.samuelsumbane.deboutin.ui.composables.TextInput
 import com.samuelsumbane.deboutin.ui.composables.toastAlert
 import com.samuelsumbane.deboutin.ui.minCutShape
-import com.samuelsumbane.deboutin.ui.normalCutShape
-import com.samuelsumbane.deboutin.ui.normalOneCutShape
-import org.jetbrains.annotations.Nls
 import org.koin.androidx.compose.koinViewModel
 
 class DebitPageScreen() : Screen {
@@ -100,7 +94,7 @@ class DebitPageScreen() : Screen {
 @Composable
 fun DebitsPage() {
     val tabs = listOf(
-        "All",
+        stringResource(R.string.all),
         stringResource(R.string.in_debits),
         stringResource(R.string.out_debits),
         )
@@ -151,7 +145,7 @@ fun DebitsPage() {
                 onClick = {
                     debitsViewModel.changeModalVisibility(true)
                 },
-                containerColor = MaterialTheme.colorScheme.secondary.copy(0.5f),
+                containerColor = MaterialTheme.colorScheme.secondary.copy(0.8f),
                 contentColor = Color.White,
                 shape = minCutShape,
             ) {
@@ -170,10 +164,20 @@ fun DebitsPage() {
             else -> debitsUiState.outDebits
         }
 
-        val foundDebitsList = remember(debitsList, textInputValue) {
-            if (textInputValue.isBlank()) debitsList
-            else {
-                debitsList.filter { it.debtor.contains(textInputValue, ignoreCase = true) || it.amount.toString().contains(textInputValue) }
+        val foundDebitsList = remember(debitsList, textInputValue, settingUiState.sortDebitsOptionIdex) {
+            val preProcessedData =
+                if (textInputValue.isBlank()) debitsList
+                else {
+                    debitsList.filter { it.debtor.contains(textInputValue, ignoreCase = true) || it.amount.toString().contains(textInputValue) }
+                }
+
+            when (settingUiState.sortDebitsOptionIdex) {
+                1 -> preProcessedData.sortedByDescending { it.createdAt }
+                2 -> preProcessedData.sortedByDescending { it.amount }
+                3 -> preProcessedData.sortedBy { it.amount }
+                4 -> preProcessedData.sortedBy { it.debtor }
+                5 -> preProcessedData.sortedByDescending { it.debtor }
+                else -> preProcessedData
             }
         }
 
@@ -184,7 +188,8 @@ fun DebitsPage() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.onBackground.copy(0.2f))
+                        .clickable { debitsViewModel.enabledToShowPageOptions(false) }
+                        .background(MaterialTheme.colorScheme.onBackground.copy(0.4f))
                         .zIndex(5f)
                 ) {
                     Column(
@@ -195,12 +200,12 @@ fun DebitsPage() {
                             .background(MaterialTheme.colorScheme.background, minCutShape)
                             .padding(5.dp)
                     ) {
-                        DropdownMenuItem(
+                        /*DropdownMenuItem(
                             text = { Text("Group by name", color = MaterialTheme.colorScheme.onBackground) },
                             onClick = {
                                 debitsViewModel.enabledToShowSortDebitOptions(true)
                             }
-                        )
+                        )*/
 
                         DropdownMenuItem(
                             text = { Text("Sort by", color = MaterialTheme.colorScheme.onBackground) },
@@ -231,7 +236,7 @@ fun DebitsPage() {
                                 Tab(
                                     text = {
                                         Text(
-                                            text = tab,
+                                            text = tab.limitStringTo(12),
                                             fontWeight = if (debitsUiState.selectedTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
                                             color = if (debitsUiState.selectedTabIndex == index) {
                                                 Color.White
@@ -256,7 +261,9 @@ fun DebitsPage() {
                                                     }
                                                 } else Color.Transparent,
                                             shape = minCutShape
-                                        ),
+                                        )
+                                        .padding(0.dp)
+                                    ,
                                 )
                             }
                         }
@@ -283,7 +290,8 @@ fun DebitsPage() {
                                     debitsViewModel,
                                     debitsUiState,
                                     debitsList,
-                                    settingUiState
+                                    settingUiState,
+                                    settingViewModel
                                 )
                             }
                         }
@@ -303,7 +311,9 @@ fun TabContent(
     debitViewModel: DebitViewModel,
     debitsUiState: DebitsUiState,
     debitList: List<Debit>,
-    settingUiState: SettingUiState
+    settingUiState: SettingUiState,
+    settingsViewModel: SettingsViewModel
+
 ) {
     val navigator = LocalNavigator.currentOrThrow
     debitViewModel.onEvent(
@@ -343,7 +353,7 @@ fun TabContent(
                     datetime = convertLongToDateTimeString(debit.createdAt),
                     remainingAmount = debit.remainingAmount
                 ) {
-                    navigator.push(SingleDebitScreen(debit, debitViewModel, settingUiState))
+                    navigator.push(SingleDebitScreen(debit, debitViewModel))
                 }
             }
         }
@@ -365,7 +375,12 @@ fun TabContent(
                     debitViewModel.enabledToShowSortDebitOptions(false)
                 },
             ) {
-                SortDebitOptions(selectedOption = "")
+                val sortDebitsOptionIndexId = SortOption.entries.firstOrNull { it.index == settingUiState.sortDebitsOptionIdex }?.textId ?: R.string.largest_amount_first
+
+                SortDebitOptions(selectedOption = stringResource(sortDebitsOptionIndexId)) { index ->
+                   settingsViewModel.saveSortDebitsOptionIndex(index)
+                   debitViewModel.enabledToShowSortDebitOptions(false)
+                }
             }
         }
     }

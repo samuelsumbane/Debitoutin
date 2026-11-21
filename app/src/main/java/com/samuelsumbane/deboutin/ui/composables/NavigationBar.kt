@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.samuelsumbane.deboutin.R
+import com.samuelsumbane.deboutin.core.limitStringTo
 import com.samuelsumbane.deboutin.presentation.debitspage.DebitPageScreen
 import com.samuelsumbane.deboutin.presentation.mainPage.HomePageScreen
 import com.samuelsumbane.deboutin.presentation.settings.SettingsScreen
@@ -44,7 +45,7 @@ fun NavigationBar(activePage: String) {
         }
 
         NavButton(
-            text = stringResource(R.string.settings),
+            text = stringResource(R.string.settings).limitStringTo(8),
             icon = painterResource(R.drawable.settings),
             activePage = activePage
         ) {

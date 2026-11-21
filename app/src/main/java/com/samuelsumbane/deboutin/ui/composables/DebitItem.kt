@@ -16,10 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.samuelsumbane.deboutin.core.moneyFormat
 import com.samuelsumbane.deboutin.domain.model.DebitType
@@ -36,19 +38,17 @@ fun DebitItem(
     paymentComplete: Boolean = false,
     onClick: () -> Unit
 ) {
+    val firstColor =
+        if (paymentComplete) Color(0xFF4CAF50)
+        else
+            if (debitType == DebitType.In) MaterialTheme.colorScheme.primary else Color.Red
+
   Column(
       modifier = Modifier
           .padding(20.dp, 10.dp)
           .fillMaxWidth()
           .height(50.dp)
-          .background(MaterialTheme.colorScheme.background.copy(alpha = 0.2f), normalCutShape)
-          .border(
-              1.dp,
-              color = if (paymentComplete) Color(0xFF4CAF50)
-              else
-                  if (debitType == DebitType.In) MaterialTheme.colorScheme.primary else Color.Red,
-              shape = normalCutShape
-          )
+          .background(color = firstColor.copy(alpha = 0.6f), shape = normalCutShape)
           .clickable { onClick() }
           .padding(18.dp, 2.dp),
   ) {

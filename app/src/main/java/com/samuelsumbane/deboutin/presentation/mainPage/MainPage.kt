@@ -64,13 +64,13 @@ fun HomePage() {
                             .align(Alignment.Center)
                     ) {
                         CircularContainer(
-                            homeUiState.totalToPay,
+                            9.0,
                             stringResource(R.string.amount_to_pay),
                             settingUiState.currency
                         )
                         Spacer(Modifier.fillMaxHeight(0.1f))
                         CircularContainer(
-                            homeUiState.totalToBePaid,
+                            8.0,
                             stringResource(R.string.amount_to_be_paid),
                             settingUiState.currency
                         )

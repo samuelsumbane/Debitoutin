@@ -7,5 +7,6 @@ interface SettingsRepository {
     suspend fun getCurrency(): String
     suspend fun saveTheme(theme: String)
     suspend fun saveCurrency(currency: String)
-    suspend fun getSortDebitsOption(): String
+    suspend fun getSortDebitsOptionIndex(): Int
+    suspend fun saveSortDebitsOptionIndex(optionIndex: Int)
 }

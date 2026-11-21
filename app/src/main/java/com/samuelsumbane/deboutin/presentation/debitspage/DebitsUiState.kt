@@ -25,5 +25,6 @@ data class DebitsUiState(
     val pageStae: PageState = PageState.Loading,
     val actualDebit: Debit? = null,
     val showDebitsPageOptions: Boolean = false,
-    val showSortDebitsOptions: Boolean = false
+    val showSortDebitsOptions: Boolean = false,
+//    val sortDebitsOption: Int = 0,
 )
