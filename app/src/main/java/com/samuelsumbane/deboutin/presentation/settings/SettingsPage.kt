@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import com.samuelsumbane.deboutin.R
 import com.samuelsumbane.deboutin.core.AppMode
+import com.samuelsumbane.deboutin.core.limitStringTo
 import com.samuelsumbane.deboutin.data.currencyList
 import com.samuelsumbane.deboutin.ui.composables.AppContainer
 import com.samuelsumbane.deboutin.ui.composables.AppHorizontalDivider
@@ -90,7 +91,7 @@ fun SettingsPage() {
                 )
             },
             bottomBar = {
-                NavigationBar(activePage = stringResource(R.string.settings))
+                NavigationBar(activePage = stringResource(R.string.settings).limitStringTo(8))
             }
         ) { paddingValues ->
             AppContainer(

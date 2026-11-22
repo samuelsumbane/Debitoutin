@@ -50,4 +50,11 @@
     <string name="receive">Recevoir</string>
     <string name="debt_repayment">Remboursement de la dette</string>
     <string name="creditor">Créancier</string>
+    <string name="newest_date_first">Date la plus récente en premier</string>
+    <string name="oldest_date_first">Date la plus ancienne en premier</string>
+    <string name="largest_amount_first">Montant le plus élevé en premier</string>
+    <string name="lowest_amount_first">Montant le plus faible en premier</string>
+    <string name="name_a_to_z">Nom de A à Z</string>
+    <string name="name_z_to_a">Nom de Z à A</string>
+    <string name="all">Tous</string>
 </resources>

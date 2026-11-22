@@ -39,7 +39,7 @@ fun HomePage() {
          }
     ) { innerPadding ->
 
-        val mainViewModel = koinViewModel<MainPageViewModel>()
+        val mainViewModel = koinViewModel<HomePageViewModel>()
         val homeUiState by mainViewModel.homePageUiState.collectAsStateWithLifecycle()
         val settingViewModel = koinViewModel<SettingsViewModel>()
         val settingUiState by settingViewModel.settingUiState.collectAsStateWithLifecycle()
@@ -64,13 +64,13 @@ fun HomePage() {
                             .align(Alignment.Center)
                     ) {
                         CircularContainer(
-                            9.0,
+                            amountsList = homeUiState.amountsToPay,
                             stringResource(R.string.amount_to_pay),
                             settingUiState.currency
                         )
                         Spacer(Modifier.fillMaxHeight(0.1f))
                         CircularContainer(
-                            8.0,
+                            amountsList = homeUiState.amountsToBePaid,
                             stringResource(R.string.amount_to_be_paid),
                             settingUiState.currency
                         )

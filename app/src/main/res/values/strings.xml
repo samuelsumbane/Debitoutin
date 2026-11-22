@@ -58,4 +58,5 @@
     <string name="name_a_to_z">Name A -> Z</string>
     <string name="name_z_to_a">Name Z -> A</string>
     <string name="all">All</string>
+    <string name="sort_by">Sort by</string>
 </resources>

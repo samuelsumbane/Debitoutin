@@ -200,15 +200,9 @@ fun DebitsPage() {
                             .background(MaterialTheme.colorScheme.background, minCutShape)
                             .padding(5.dp)
                     ) {
-                        /*DropdownMenuItem(
-                            text = { Text("Group by name", color = MaterialTheme.colorScheme.onBackground) },
-                            onClick = {
-                                debitsViewModel.enabledToShowSortDebitOptions(true)
-                            }
-                        )*/
 
                         DropdownMenuItem(
-                            text = { Text("Sort by", color = MaterialTheme.colorScheme.onBackground) },
+                            text = { Text(stringResource(R.string.sort_by), color = MaterialTheme.colorScheme.onBackground) },
                             onClick = {
                                 debitsViewModel.enabledToShowPageOptions(false)
                                 debitsViewModel.enabledToShowSortDebitOptions(true)

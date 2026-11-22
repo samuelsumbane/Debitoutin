@@ -7,7 +7,7 @@ import com.samuelsumbane.deboutin.domain.SettingsManager
 import com.samuelsumbane.deboutin.domain.repository.DebitRepository
 import com.samuelsumbane.deboutin.domain.repository.SettingsRepository
 import com.samuelsumbane.deboutin.presentation.debitspage.DebitViewModel
-import com.samuelsumbane.deboutin.presentation.mainPage.MainPageViewModel
+import com.samuelsumbane.deboutin.presentation.mainPage.HomePageViewModel
 import com.samuelsumbane.deboutin.presentation.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -32,7 +32,7 @@ val appModule = module {
     // Domain
 
     //ViewModel
-    viewModel { MainPageViewModel(get()) }
+    viewModel { HomePageViewModel(get()) }
     viewModel { DebitViewModel(get()) }
     viewModel { SettingsViewModel(get()) }
 

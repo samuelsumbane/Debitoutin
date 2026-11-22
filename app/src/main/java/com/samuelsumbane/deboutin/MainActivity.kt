@@ -47,8 +47,8 @@ class MainActivity : AppCompatActivity() {
             DeboutinTheme(
                 darkTheme = isDarkMode
             ) {
-//                Navigator(HomePageScreen())
-                Navigator(DebitPageScreen())
+                Navigator(HomePageScreen())
+//                Navigator(DebitPageScreen())
             }
         }
     }

@@ -48,7 +48,7 @@ fun HomeMoneyCard(
 
 @Composable
 fun CircularContainer(
-    amount: Double,
+    amountsList: Map<String, Double>,
     subTitle: String,
     currency: String
 ) {
@@ -62,22 +62,28 @@ fun CircularContainer(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                verticalAlignment = Alignment.Bottom
-            ) {
-                Text(
-                    text = amount.moneyFormat(),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = if (amount.toString().length < 8) 30.sp else 25.sp,
-                    modifier = Modifier
-                        .padding(end = 5.dp)
-                )
 
-                Text(
-                    text = currency,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
+            amountsList.forEach { (currency, amount) ->
+                Row(
+                    modifier = Modifier
+                        .padding(bottom = 10.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(
+                        text = currency,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
+
+                    Text(
+                        text = amount.moneyFormat(),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (amount.toString().length < 8) 27.sp else 23.sp,
+                        modifier = Modifier
+                            .padding(start = 5.dp)
+                    )
+
+                }
             }
         }
 
