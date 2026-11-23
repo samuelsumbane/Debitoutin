@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.navigator.Navigator
 import com.samuelsumbane.deboutin.presentation.debitspage.DebitPageScreen
 import com.samuelsumbane.deboutin.presentation.mainPage.HomePageScreen
+import com.samuelsumbane.deboutin.presentation.mainPage.LockPageScreen
 import com.samuelsumbane.deboutin.presentation.settings.SettingsPage
 import com.samuelsumbane.deboutin.presentation.settings.SettingsScreen
 import com.samuelsumbane.deboutin.presentation.settings.SettingsViewModel
@@ -47,8 +48,9 @@ class MainActivity : AppCompatActivity() {
             DeboutinTheme(
                 darkTheme = isDarkMode
             ) {
-                Navigator(HomePageScreen())
+//                Navigator(HomePageScreen())
 //                Navigator(DebitPageScreen())
+                Navigator(LockPageScreen())
             }
         }
     }

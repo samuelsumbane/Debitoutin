@@ -18,11 +18,11 @@ class SettingsRepositoryImpl(
     }
 
     override suspend fun saveTheme(theme: String) {
-        manager.saveStringsValues(manager.theme, theme)
+        manager.saveValue(manager.theme, theme)
     }
 
     override suspend fun saveCurrency(currency: String) {
-        manager.saveStringsValues(manager.currency, currency)
+        manager.saveValue(manager.currency, currency)
     }
 
     override suspend fun getSortDebitsOptionIndex(): Int {
@@ -30,7 +30,7 @@ class SettingsRepositoryImpl(
     }
 
     override suspend fun saveSortDebitsOptionIndex(optionIndex: Int) {
-        manager.saveIntValues(manager.sortDebitsOption, optionIndex)
+        manager.saveValue(manager.sortDebitsOption, optionIndex)
     }
 
 }
