@@ -41,9 +41,9 @@ class HomePageViewModel(private val repo: DebitRepository) : ViewModel() {
                 .groupBy { it.currency }
                 .forEach { (currency, debitList) ->
                     if (type == DebitType.In)
-                        amountToBePay[currency] = debitList.sumOf { it.amount }
+                        amountToBePay[currency] = debitList.sumOf { it.remainingAmount }
                     else
-                        amountToPay[currency] = debitList.sumOf { it.amount }
+                        amountToPay[currency] = debitList.sumOf { it.remainingAmount }
                 }
         }
         updateState { it.copy(
